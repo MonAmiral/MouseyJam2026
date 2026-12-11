@@ -1,0 +1,29 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class GameController : MonoBehaviour
+{
+	public int CurrentDayNumber = 1;
+
+	public CustomerController CustomerPrefab;
+
+	private void Start()
+	{
+		this.StartCoroutine(this.DoDay());
+	}
+
+	private IEnumerator DoDay()
+	{
+		// Intro.
+		yield return new WaitForSeconds(2);
+
+		int numberOfClientsToday = 5;
+		for (int clientIndex = 0; clientIndex < numberOfClientsToday; clientIndex++)
+		{
+			// Spawn the client.
+
+			yield return new WaitForSeconds(10);
+		}
+	}
+}

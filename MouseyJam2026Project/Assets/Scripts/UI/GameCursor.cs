@@ -7,7 +7,6 @@ public class GameCursor : MonoBehaviour
 	private void Start()
 	{
 		Cursor.visible = false;
-		Cursor.lockState = CursorLockMode.Confined;
 	}
 
 	private void Update()
