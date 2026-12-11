@@ -17,7 +17,15 @@ public class PlayerController : MonoBehaviour
 		Vector3 movement = new Vector3(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")) * this.Speed;
 		this.transform.position += movement * Time.deltaTime;
 
-		this.Animator.SetBool("IsMoving", movement.magnitude > 0.1f);
+		if (Mathf.Abs(movement.x) > 0.1f)
+		{
+			this.Animator.transform.localScale = new Vector3(Mathf.Sign(movement.x), 1, 1);
+			this.Animator.SetBool("IsMoving", true);
+		}
+		else
+		{
+			this.Animator.SetBool("IsMoving", false);
+		}
 	}
 
 	public void Teleport(Vector3 position)
