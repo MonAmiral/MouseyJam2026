@@ -14,16 +14,18 @@ public class CharacterFlip : MonoBehaviour
 		this.lastPosition = this.transform.position;
 	}
 
-	private void LateUpdate()
+	private void FixedUpdate()
 	{
+		float deadZone = Time.fixedDeltaTime / 5f;
+
 		float movementX = this.transform.position.x - this.lastPosition.x;
-		if (movementX != 0)
+		if (movementX > deadZone || movementX < -deadZone)
 		{
 			this.LeftRight.localScale = new Vector3(Mathf.Sign(movementX), 1, 1);
 		}
 
 		float movementY = this.transform.position.y - this.lastPosition.y;
-		if (movementY != 0)
+		if (movementY > deadZone || movementY < -deadZone)
 		{
 			this.SpriteShowingBack.SetActive(movementY > 0);
 			this.SpriteShowingFront.SetActive(movementY < 0);

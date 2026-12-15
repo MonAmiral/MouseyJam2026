@@ -4,7 +4,9 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+	public Rigidbody2D Rigidbody;
 	public float Speed;
+
 	public Animator Animator;
 	public SpriteRenderer[] HeldIngredientsSprites;
 	public Sprite[] IngredientSprites;
@@ -31,6 +33,11 @@ public class PlayerController : MonoBehaviour
 
 	private void LateUpdate()
 	{
+		if (Time.deltaTime == 0)
+		{
+			return;
+		}
+
 		for (int i = this.HeldIngredientsSprites.Length - 1; i >= 1; i--)
 		{
 			this.HeldIngredientsSprites[i].transform.localEulerAngles = this.HeldIngredientsSprites[i - 1].transform.localEulerAngles;
@@ -44,7 +51,7 @@ public class PlayerController : MonoBehaviour
 	private void UpdateMovement()
 	{
 		Vector3 movement = new Vector3(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")) * this.Speed;
-		this.transform.position += movement * Time.deltaTime;
+		this.Rigidbody.MovePosition(this.transform.position + movement * Time.deltaTime);
 
 		this.Animator.SetBool("IsMoving", movement.sqrMagnitude > 0);
 	}

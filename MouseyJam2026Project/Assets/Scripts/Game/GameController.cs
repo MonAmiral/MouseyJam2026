@@ -4,9 +4,16 @@ using UnityEngine;
 
 public class GameController : MonoBehaviour
 {
+	public static GameController Instance;
+
 	public int CurrentDayNumber = 1;
 
 	public CustomerController CustomerPrefab;
+
+	private void Awake()
+	{
+		Instance = this;
+	}
 
 	private void Start()
 	{
