@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class SpriteOrder : MonoBehaviour
 {
-	public SpriteRenderer Renderer;
 	public int Offset;
+	public SpriteRenderer[] Renderers;
 
 	private void Update()
 	{
@@ -15,6 +15,10 @@ public class SpriteOrder : MonoBehaviour
 	[ContextMenu("Order")]
 	private void OrderSprite()
 	{
-		this.Renderer.sortingOrder = (int)(this.transform.position.y * -10) + this.Offset;
+		int order = (int)(this.transform.position.y * -10) + this.Offset;
+		foreach (SpriteRenderer renderer in this.Renderers)
+		{
+			renderer.sortingOrder = order;
+		}
 	}
 }

@@ -14,7 +14,6 @@ public class PlayerController : MonoBehaviour
 	private float altitude;
 	private float jumpTime;
 	public AnimationCurve JumpCurve;
-	public Transform PositionTransform;
 
 	private InteractibleElement hoveredElement;
 
@@ -48,11 +47,6 @@ public class PlayerController : MonoBehaviour
 		this.transform.position += movement * Time.deltaTime;
 
 		this.Animator.SetBool("IsMoving", movement.sqrMagnitude > 0);
-
-		if (Mathf.Abs(movement.x) > 0.1f)
-		{
-			this.Animator.transform.localScale = new Vector3(Mathf.Sign(movement.x), 1, 1);
-		}
 	}
 
 	private void UpdateJump()
@@ -85,17 +79,17 @@ public class PlayerController : MonoBehaviour
 
 	private void UpdateInteractions()
 	{
-		Vector3 myPosition = this.PositionTransform.position;
-
 		InteractibleElement closest = null;
 		float shortestDistance = 1f;
 		for (int i = 0; i < InteractibleElement.Instances.Count; i++)
 		{
 			InteractibleElement candidate = InteractibleElement.Instances[i];
-			Vector3 toCandidate = myPosition - candidate.transform.position;
+			Vector3 toCandidate = this.transform.position - candidate.transform.position;
 			toCandidate.z = 0;
 
 			float distance = toCandidate.magnitude;
+
+			distance += Mathf.Abs(candidate.Altitude - this.altitude) / 2f;
 			if (distance < shortestDistance)
 			{
 				shortestDistance = distance;

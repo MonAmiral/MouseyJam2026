@@ -6,6 +6,21 @@ public class CustomerController : MonoBehaviour
 {
 	public CustomerOrder Order;
 
+	public Animator Animator;
+
+	private Vector3 lastPosition;
+
+	private void Start()
+	{
+		this.lastPosition = this.transform.position;
+	}
+
+	private void LateUpdate()
+	{
+		this.Animator.SetBool("IsMoving", this.lastPosition != this.transform.position);
+		this.lastPosition = this.transform.position;
+	}
+
 	public void GenerateOrder()
 	{
 		this.Order = new CustomerOrder();

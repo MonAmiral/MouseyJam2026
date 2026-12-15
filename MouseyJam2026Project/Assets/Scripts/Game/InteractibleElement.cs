@@ -8,6 +8,8 @@ public abstract class InteractibleElement : MonoBehaviour
 
 	public GameObject HighlightGroup;
 
+	public float Altitude;
+
 	public void Start()
 	{
 		Instances.Add(this);

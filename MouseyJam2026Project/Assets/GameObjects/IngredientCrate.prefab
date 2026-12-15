@@ -265,6 +265,7 @@ GameObject:
   - component: {fileID: 3062740000623497329}
   - component: {fileID: 2690796705323238821}
   - component: {fileID: 3259633193393202177}
+  - component: {fileID: 400865936672366388}
   m_Layer: 0
   m_Name: IngredientCrate
   m_TagString: Untagged
@@ -351,6 +352,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   HighlightGroup: {fileID: 1367365645562319805}
+  Altitude: 0
   Ingredient: 0
   Renderer: {fileID: 5358655276212203380}
   TooltipRenderer: {fileID: 8064405055185522726}
@@ -366,6 +368,21 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d8e0d0f0f1c0be34c8d617442e9d9a6a, type: 3}
   - {fileID: 21300000, guid: e13a9396bd9891e4a9199abade7a6afd, type: 3}
   - {fileID: 21300000, guid: ef8ee0a08b2d8fd47b7de215ed9e1751, type: 3}
+--- !u!114 &400865936672366388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5421171041536899095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d1b8f949a6bc00448296fcb85d7678b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Offset: 0
+  Renderers:
+  - {fileID: 5358655276212203380}
 --- !u!1 &8500810359636520877
 GameObject:
   m_ObjectHideFlags: 0
@@ -376,7 +393,6 @@ GameObject:
   m_Component:
   - component: {fileID: 386535752161854804}
   - component: {fileID: 5358655276212203380}
-  - component: {fileID: 8335547374270468048}
   m_Layer: 0
   m_Name: Sprite
   m_TagString: Untagged
@@ -451,17 +467,3 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &8335547374270468048
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8500810359636520877}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d1b8f949a6bc00448296fcb85d7678b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Renderer: {fileID: 5358655276212203380}
-  Offset: 0

@@ -47,6 +47,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   HighlightGroup: {fileID: 9120140037159424629}
+  Altitude: 0
   Ingredient: 0
   Renderer: {fileID: 1797611380455887317}
   TooltipRenderer: {fileID: 8027659809328859287}
@@ -72,7 +73,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1047156470766650052}
   - component: {fileID: 1797611380455887317}
-  - component: {fileID: 1150842025153177056}
   m_Layer: 0
   m_Name: Sprite
   m_TagString: Untagged
@@ -135,7 +135,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -900
   m_Sprite: {fileID: 1827240320, guid: a079db52f92add0488d1fabd4895242a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -147,20 +147,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &1150842025153177056
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2374533152987638550}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d1b8f949a6bc00448296fcb85d7678b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Renderer: {fileID: 1797611380455887317}
-  Offset: 0
 --- !u!1 &4303149465012885710
 GameObject:
   m_ObjectHideFlags: 0
