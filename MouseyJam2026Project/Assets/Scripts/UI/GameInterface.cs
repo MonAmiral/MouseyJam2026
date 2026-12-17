@@ -4,15 +4,29 @@ using UnityEngine;
 
 public class GameInterface : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
+	public static GameInterface Instance;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+	public OrderItem SelectedOrderItem;
+
+	private void Awake()
+	{
+		GameInterface.Instance = this;
+	}
+
+	private void Start()
+	{
+		this.SelectedOrderItem.Unbind();
+	}
+
+	public void UI_SelectOrder(CustomerOrder order)
+	{
+		if (this.SelectedOrderItem.Order != order)
+		{
+			this.SelectedOrderItem.Bind(order);
+		}
+		else
+		{
+			this.SelectedOrderItem.Unbind();
+		}
+	}
 }

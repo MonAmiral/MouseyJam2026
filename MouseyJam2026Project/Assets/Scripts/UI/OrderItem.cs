@@ -9,14 +9,21 @@ public class OrderItem : MonoBehaviour
 
 	public Sprite[] IngredientSprites;
 
-	public void Bind(CustomerOrder orderA)
+	[System.NonSerialized]
+	public CustomerOrder Order;
+
+	public void Bind(CustomerOrder order)
 	{
+		this.Order = order;
+
+		this.gameObject.SetActive(true);
+
 		for (int i = 0; i < this.IngredientsA.Length; i++)
 		{
-			if (orderA.Ingredients.Count > i)
+			if (order.Ingredients.Count > i)
 			{
 				this.IngredientsA[i].enabled = true;
-				this.IngredientsA[i].sprite = this.IngredientSprites[(int)orderA.Ingredients[i]];
+				this.IngredientsA[i].sprite = this.IngredientSprites[(int)order.Ingredients[i]];
 			}
 			else
 			{
@@ -26,15 +33,26 @@ public class OrderItem : MonoBehaviour
 
 		for (int i = 0; i < this.IngredientsB.Length; i++)
 		{
-			if (orderA.Ingredients2.Count > i)
+			if (order.Ingredients2.Count > i)
 			{
 				this.IngredientsB[i].enabled = true;
-				this.IngredientsB[i].sprite = this.IngredientSprites[(int)orderA.Ingredients2[i]];
+				this.IngredientsB[i].sprite = this.IngredientSprites[(int)order.Ingredients2[i]];
 			}
 			else
 			{
 				this.IngredientsB[i].enabled = false;
 			}
 		}
+	}
+
+	public void Unbind()
+	{
+		this.Order = null;
+		this.gameObject.SetActive(false);
+	}
+
+	public void UI_Click()
+	{
+		GameInterface.Instance.UI_SelectOrder(this.Order);
 	}
 }

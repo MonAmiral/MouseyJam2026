@@ -2,8 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CustomerController : MonoBehaviour
+public class CustomerController : InteractibleElement
 {
+	public static readonly List<CustomerOrder> ActiveOrders = new List<CustomerOrder>();
+
 	public Rigidbody2D Rigidbody;
 	public float Speed = 1f;
 
@@ -18,8 +20,10 @@ public class CustomerController : MonoBehaviour
 
 	public CustomerOrder Order;
 
-	private void Start()
+	public override void Start()
 	{
+		base.Start();
+
 		this.lastPosition = this.transform.position;
 
 		this.currentState = CustomerState.HeadedToOrderPosition;
@@ -32,7 +36,6 @@ public class CustomerController : MonoBehaviour
 		{
 			case CustomerState.HeadedToOrderPosition:
 			case CustomerState.HeadedToWaitPosition:
-			case CustomerState.HeadedToCollectPosition:
 			case CustomerState.HeadedToExitPosition:
 
 				this.Rigidbody.MovePosition(Vector3.MoveTowards(this.transform.position, this.goalPosition, Time.deltaTime * this.Speed));
@@ -47,7 +50,7 @@ public class CustomerController : MonoBehaviour
 			case CustomerState.Unset:
 			case CustomerState.Ordering:
 			case CustomerState.Waiting:
-			case CustomerState.Collecting:
+			case CustomerState.ReceivingOrder:
 				break;
 		}
 	}
@@ -57,6 +60,13 @@ public class CustomerController : MonoBehaviour
 		this.Animator.SetBool("IsMoving", Vector3.Distance(this.lastPosition, this.transform.position) > Time.fixedDeltaTime / 5f);
 
 		this.lastPosition = this.transform.position;
+	}
+
+	protected override void OnDestroy()
+	{
+		base.OnDestroy();
+
+		CustomerController.ActiveOrders.Remove(this.Order);
 	}
 
 	private void Arrive()
@@ -76,9 +86,7 @@ public class CustomerController : MonoBehaviour
 				break;
 
 			case CustomerState.Waiting:
-				break;
-
-			case CustomerState.Collecting:
+				//this.StartCoroutine(this.ReceiveOrder());
 				break;
 		}
 	}
@@ -116,6 +124,9 @@ public class CustomerController : MonoBehaviour
 
 		this.currentState = CustomerState.HeadedToWaitPosition;
 		this.goalPosition = DiningArea.Instance.PickWaitPosition();
+
+		CustomerController.ActiveOrders.Add(this.Order);
+		OrdersInterface.RefreshAll();
 	}
 
 	public void GenerateOrder()
@@ -124,24 +135,82 @@ public class CustomerController : MonoBehaviour
 
 		this.GenerateIngredientsList(this.Order.Ingredients);
 
-		if (Random.Range(0, 100) < 80)
-		{
-			this.GenerateIngredientsList(this.Order.Ingredients2);
-		}
+		//if (Random.Range(0, 100) < 80)
+		//{
+		//	this.GenerateIngredientsList(this.Order.Ingredients2);
+		//}
 	}
 
 	private void GenerateIngredientsList(List<Ingredient> ingredients)
 	{
 		// TODO: Sandwich or drink or anything.
 		ingredients.Add(Ingredient.Bread);
-		ingredients.Add(Ingredient.Lettuce);
-		ingredients.Add(Ingredient.Ham);
-		ingredients.Add(Ingredient.Cheese);
+
+		if (Random.Range(0, 100) < 50)
+		{
+			ingredients.Add(Ingredient.Lettuce);
+		}
 
 		if (Random.Range(0, 100) < 50)
 		{
 			ingredients.Add(Ingredient.Mustard);
 		}
+
+		ingredients.Add(Ingredient.Ham);
+
+		if (Random.Range(0, 100) < 50)
+		{
+			ingredients.Add(Ingredient.Cheese);
+		}
+
+		if (Random.Range(0, 100) < 50)
+		{
+			ingredients.Add(Ingredient.Mustard);
+		}
+
+		ingredients.Add(Ingredient.Bread);
+	}
+
+	public override void Interact(PlayerController player)
+	{
+		if (this.currentState != CustomerState.Waiting)
+		{
+			return;
+		}
+
+		if (!player.HeldIngredients.Contains(Ingredient.CompletedOrder))
+		{
+			return;
+		}
+
+		this.StartCoroutine(this.ReceiveOrder());
+	}
+
+	private IEnumerator ReceiveOrder()
+	{
+		// TODO: Check if order is valid.
+		for (int i = 0; i < this.Order.Ingredients.Count; i++)
+		{
+
+		}
+
+		PlayerController.Instance.RemoveHeldCompletedOrderIFN();
+		PlayerController.Instance.IngredientsOnCraftingBoard.Clear();
+		CraftingPhysicsManager.Instance.DestroyAllIngredients();
+
+		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.Result);
+		this.Animator.CrossFade("ThinkWobble", 0.05f);
+
+		yield return new WaitForSeconds(2f);
+
+		this.Animator.CrossFade("ResultHappy", 0.05f);
+		this.Animator.CrossFade("ThinkWobble", 0.05f);
+		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.None);
+
+		yield return new WaitForSeconds(2f);
+
+		this.currentState = CustomerState.HeadedToExitPosition;
+		this.goalPosition = DiningArea.Instance.Entrance.transform.position;
 	}
 
 	public enum CustomerState
@@ -152,8 +221,7 @@ public class CustomerController : MonoBehaviour
 		Ordering,
 		HeadedToWaitPosition,
 		Waiting,
-		HeadedToCollectPosition,
-		Collecting,
+		ReceivingOrder,
 		HeadedToExitPosition,
 	}
 

@@ -2,9 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CameraController : MonoBehaviour
+public class CameraManager : MonoBehaviour
 {
-	public static CameraController Instance;
+	public static CameraManager Instance;
 
 	public AnimationCurve Curve;
 

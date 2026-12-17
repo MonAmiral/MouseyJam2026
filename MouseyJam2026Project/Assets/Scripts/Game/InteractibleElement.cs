@@ -10,12 +10,12 @@ public abstract class InteractibleElement : MonoBehaviour
 
 	public float Altitude;
 
-	public void Start()
+	public virtual void Start()
 	{
 		Instances.Add(this);
 	}
 
-	private void OnDestroy()
+	protected virtual void OnDestroy()
 	{
 		Instances.Remove(this);
 	}

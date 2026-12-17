@@ -2,9 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class GameController : MonoBehaviour
+public class GameManager : MonoBehaviour
 {
-	public static GameController Instance;
+	public static GameManager Instance;
 
 	public int CurrentDayNumber = 1;
 
@@ -18,6 +18,8 @@ public class GameController : MonoBehaviour
 	private void Start()
 	{
 		this.StartCoroutine(this.DoDay());
+
+		OrdersInterface.RefreshAll();
 	}
 
 	private IEnumerator DoDay()

@@ -11,6 +11,8 @@ public class GameCursor : MonoBehaviour
 
 	private void Update()
 	{
-		((RectTransform)this.transform).position = Input.mousePosition;
+		Vector3 mousePosition = Input.mousePosition;
+		mousePosition *= 1920f / Screen.width;
+		((RectTransform)this.transform).anchoredPosition = mousePosition;
 	}
 }

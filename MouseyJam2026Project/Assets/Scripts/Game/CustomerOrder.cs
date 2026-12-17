@@ -15,4 +15,6 @@ public enum Ingredient
 	Ham,
 	Lettuce,
 	Mustard,
+
+	CompletedOrder,
 }

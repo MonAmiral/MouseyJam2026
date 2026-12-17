@@ -4,13 +4,20 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+	public static PlayerController Instance;
+
 	public Rigidbody2D Rigidbody;
 	public float Speed;
 
 	public Animator Animator;
+
+	[System.NonSerialized]
+	public List<Ingredient> HeldIngredients = new List<Ingredient>();
+	[System.NonSerialized]
+	public List<Ingredient> IngredientsOnCraftingBoard = new List<Ingredient>();
+
 	public SpriteRenderer[] HeldIngredientsSprites;
 	public Sprite[] IngredientSprites;
-	private List<Ingredient> heldIngredients = new List<Ingredient>();
 	private Vector3 ingredientLastPosition;
 
 	private float altitude;
@@ -18,6 +25,11 @@ public class PlayerController : MonoBehaviour
 	public AnimationCurve JumpCurve;
 
 	private InteractibleElement hoveredElement;
+
+	private void Awake()
+	{
+		PlayerController.Instance = this;
+	}
 
 	private void Start()
 	{
@@ -133,26 +145,64 @@ public class PlayerController : MonoBehaviour
 
 	public void TryGrabIngredient(Ingredient ingredient)
 	{
-		if (this.heldIngredients.Count < this.HeldIngredientsSprites.Length)
+		if (this.HeldIngredients.Count >= this.HeldIngredientsSprites.Length)
 		{
-			this.HeldIngredientsSprites[this.heldIngredients.Count].enabled = true;
-			this.HeldIngredientsSprites[this.heldIngredients.Count].sprite = this.IngredientSprites[(int)ingredient];
-			this.heldIngredients.Add(ingredient);
-
-			this.Animator.SetBool("IsOverburdened", this.heldIngredients.Count >= this.HeldIngredientsSprites.Length);
+			if (ingredient == Ingredient.CompletedOrder)
+			{
+				this.HeldIngredients.RemoveAt(this.HeldIngredients.Count - 1);
+			}
+			else
+			{
+				return;
+			}
 		}
+
+		this.HeldIngredientsSprites[this.HeldIngredients.Count].enabled = true;
+		this.HeldIngredientsSprites[this.HeldIngredients.Count].sprite = this.IngredientSprites[(int)ingredient];
+		this.HeldIngredients.Add(ingredient);
+
+		this.Animator.SetBool("IsOverburdened", this.HeldIngredients.Count >= this.HeldIngredientsSprites.Length);
+	}
+
+	public void PutIngredientOnBoard(int index)
+	{
+		Ingredient ingredient = this.HeldIngredients[index];
+		this.IngredientsOnCraftingBoard.Add(ingredient);
+
+		this.HeldIngredients.RemoveAt(index);
+		for (int i = index; i < this.HeldIngredients.Count; i++)
+		{
+			this.HeldIngredientsSprites[i].sprite = this.HeldIngredientsSprites[i + 1].sprite;
+		}
+
+		this.HeldIngredientsSprites[this.HeldIngredients.Count].enabled = false;
 	}
 
 	public void ClearIngredients()
 	{
-		this.heldIngredients.Clear();
+		if (this.HeldIngredients.Contains(Ingredient.CompletedOrder))
+		{
+			this.IngredientsOnCraftingBoard.Clear();
+			CraftingPhysicsManager.Instance.DestroyAllIngredients();
+		}
 
+		this.HeldIngredients.Clear();
 		for (int i = 0; i < this.HeldIngredientsSprites.Length; i++)
 		{
 			this.HeldIngredientsSprites[i].enabled = false;
 		}
 
 		this.Animator.SetBool("IsOverburdened", false);
+	}
+
+	public void RemoveHeldCompletedOrderIFN()
+	{
+		int index = this.HeldIngredients.IndexOf(Ingredient.CompletedOrder);
+		if (index >= 0)
+		{
+			this.HeldIngredientsSprites[index].enabled = false;
+			this.HeldIngredients.RemoveAt(index);
+		}
 	}
 
 	private void OnTriggerEnter2D(Collider2D collision)
@@ -165,7 +215,7 @@ public class PlayerController : MonoBehaviour
 		if (collision.CompareTag("Exit"))
 		{
 			RoomExit exit = collision.GetComponent<RoomExit>();
-			exit.StartCoroutine(CameraController.Instance.Teleport(this, exit));
+			exit.StartCoroutine(CameraManager.Instance.Teleport(this, exit));
 			this.Animator.Play("Teleport", 1, 0f);
 		}
 	}

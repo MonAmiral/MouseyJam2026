@@ -4,15 +4,40 @@ using UnityEngine;
 
 public class OrdersInterface : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
+	public static readonly List<OrdersInterface> Instances = new List<OrdersInterface>();
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+	public OrderItem[] OrderItems;
+
+	private void Awake()
+	{
+		OrdersInterface.Instances.Add(this);
+	}
+
+	private void OnDestroy()
+	{
+		OrdersInterface.Instances.Remove(this);
+	}
+
+	public static void RefreshAll()
+	{
+		for (int i = 0; i < OrdersInterface.Instances.Count; i++)
+		{
+			OrdersInterface.Instances[i].Refresh();
+		}
+	}
+
+	public void Refresh()
+	{
+		for (int i = 0; i < this.OrderItems.Length; i++)
+		{
+			if (i < CustomerController.ActiveOrders.Count)
+			{
+				this.OrderItems[i].Bind(CustomerController.ActiveOrders[i]);
+			}
+			else
+			{
+				this.OrderItems[i].Unbind();
+			}
+		}
+	}
 }
