@@ -11,6 +11,7 @@ public class CraftingPhysicsManager : MonoBehaviour
 	public CraftingPhysicsIngredient IngredientPrefab;
 
 	private int activeIngredientIndex;
+	private Ingredient activeIngredientValue;
 	private CraftingPhysicsIngredient activeIngredient;
 
 	private Collider[] collidersCache = new Collider[4];
@@ -29,7 +30,7 @@ public class CraftingPhysicsManager : MonoBehaviour
 		{
 			this.activeIngredient.MainRigidbody.MovePosition(this.GetAimedPosition());
 
-			bool isPositionValid = !this.IsHoveringUI() && !this.IsOverlappingCollider();
+			bool isPositionValid = this.activeIngredientValue != Ingredient.CompletedOrder && !this.IsHoveringUI() && !this.IsOverlappingCollider();
 			if (this.activeIngredient.IsActive != isPositionValid)
 			{
 				this.activeIngredient.Toggle(isPositionValid);
@@ -40,7 +41,7 @@ public class CraftingPhysicsManager : MonoBehaviour
 	private bool IsHoveringUI()
 	{
 		EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = Input.mousePosition }, this.raycastCache);
-		return this.raycastCache.Count > 0; 
+		return this.raycastCache.Count > 0;
 	}
 
 	private bool IsOverlappingCollider()
@@ -78,8 +79,9 @@ public class CraftingPhysicsManager : MonoBehaviour
 		Ingredient ingredient = PlayerController.Instance.HeldIngredients[ingredientIndex];
 
 		this.activeIngredientIndex = ingredientIndex;
+		this.activeIngredientValue = ingredient;
 
-		this.activeIngredient = GameObject.Instantiate(this.IngredientPrefab, this.GetAimedPosition(), Quaternion.identity);
+		this.activeIngredient = GameObject.Instantiate(this.IngredientPrefab, this.GetAimedPosition(), Quaternion.identity, this.transform);
 		this.activeIngredient.Bind(ingredient, this.ingredientInstances.Count);
 		this.activeIngredient.Toggle(false);
 		this.activeIngredient.MainRigidbody.isKinematic = true;

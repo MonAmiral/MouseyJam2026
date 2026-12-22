@@ -157,20 +157,50 @@ TextureImporter:
     - {x: 165.47275, y: 181.26868}
     - {x: 0, y: 180.75076}
     - {x: 678.7229, y: 174.53583}
-    indices: 000000000c0000000b000000000000000d0000000c00000001000000090000000800000002000000050000000c000000020000000c0000000d000000030000000e0000000700000003000000080000000e000000040000000c00000006000000040000000600000007000000040000000e0000000a000000040000000a0000000b000000040000000b0000000c00000004000000070000000e00000005000000060000000c00000008000000090000000e000000090000000a0000000e000000
+    - {x: 78.32229, y: 345.47006}
+    - {x: 79.028534, y: 0.117373995}
+    - {x: 254.88298, y: 0.8236167}
+    - {x: 333.2759, y: 2.236102}
+    - {x: 528.1989, y: 0.117373995}
+    - {x: 617.1855, y: 0.117373995}
+    - {x: 774.6776, y: 0.117373995}
+    - {x: 768.3215, y: 346.88257}
+    - {x: 597.4107, y: 344.0576}
+    - {x: 504.8929, y: 346.17633}
+    - {x: 338.2196, y: 346.17633}
+    - {x: 249.23303, y: 346.17633}
+    - {x: 76.20356, y: 181.62177}
+    - {x: 247.1143, y: 177.38431}
+    - {x: 326.91974, y: 176.67805}
+    - {x: 511.9553, y: 178.79678}
+    - {x: 597.4107, y: 178.09055}
+    - {x: 771.1464, y: 173.85309}
+    indices: 000000001b00000010000000090000000e000000200000000a0000001e000000130000000b000000100000000c0000000b0000001c000000110000000b0000000c0000001c0000000c0000001b0000000f0000000c000000100000001b0000000900000020000000150000000c0000001a0000001c0000000e0000001600000020000000110000001d00000012000000110000001c0000001d000000130000001f00000014000000130000001e0000001f000000170000001e00000018000000170000001f0000001e0000000e000000140000001f00000009000000140000000e000000080000002000000016000000070000000e0000001f000000000000000d0000001b000000010000002000000008000000010000001500000020000000020000001b0000000d000000020000000f0000001b000000030000000800000016000000040000001900000006000000040000001e0000000a000000040000000a00000012000000040000001d0000001900000004000000120000001d00000004000000060000001e000000050000001a0000000c000000050000000c0000000f00000006000000180000001e00000007000000160000000e000000070000001f00000017000000190000001d0000001a0000001a0000001d0000001c000000
     edges:
-    - {x: 0, y: 11}
     - {x: 0, y: 13}
+    - {x: 0, y: 16}
     - {x: 1, y: 8}
-    - {x: 1, y: 9}
-    - {x: 2, y: 5}
+    - {x: 1, y: 21}
     - {x: 2, y: 13}
-    - {x: 3, y: 7}
+    - {x: 2, y: 15}
     - {x: 3, y: 8}
-    - {x: 5, y: 6}
-    - {x: 6, y: 7}
-    - {x: 9, y: 10}
-    - {x: 10, y: 11}
+    - {x: 3, y: 22}
+    - {x: 5, y: 15}
+    - {x: 5, y: 26}
+    - {x: 6, y: 24}
+    - {x: 6, y: 25}
+    - {x: 7, y: 22}
+    - {x: 7, y: 23}
+    - {x: 9, y: 20}
+    - {x: 9, y: 21}
+    - {x: 10, y: 18}
+    - {x: 10, y: 19}
+    - {x: 11, y: 16}
+    - {x: 11, y: 17}
+    - {x: 17, y: 18}
+    - {x: 19, y: 20}
+    - {x: 23, y: 24}
+    - {x: 25, y: 26}
     weights:
     - weight[0]: 1
       weight[1]: 0
@@ -220,13 +250,13 @@ TextureImporter:
       boneIndex[1]: 0
       boneIndex[2]: 2
       boneIndex[3]: 0
-    - weight[0]: 0
+    - weight[0]: 1
       weight[1]: 0
-      weight[2]: 1
+      weight[2]: 0
       weight[3]: 0
-      boneIndex[0]: 1
-      boneIndex[1]: 2
-      boneIndex[2]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 1
+      boneIndex[2]: 2
       boneIndex[3]: 0
     - weight[0]: 0.5
       weight[1]: 0.5
@@ -252,13 +282,13 @@ TextureImporter:
       boneIndex[1]: 0
       boneIndex[2]: 1
       boneIndex[3]: 0
-    - weight[0]: 0
+    - weight[0]: 1
       weight[1]: 0
-      weight[2]: 1
+      weight[2]: 0
       weight[3]: 0
-      boneIndex[0]: 2
-      boneIndex[1]: 1
-      boneIndex[2]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 2
+      boneIndex[2]: 1
       boneIndex[3]: 0
     - weight[0]: 0.5
       weight[1]: 0.5
@@ -291,6 +321,150 @@ TextureImporter:
       boneIndex[0]: 2
       boneIndex[1]: 0
       boneIndex[2]: 1
+      boneIndex[3]: 0
+    - weight[0]: 0.80674374
+      weight[1]: 0.19325626
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 1
+      boneIndex[1]: 0
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.7739395
+      weight[1]: 0.22606051
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 1
+      boneIndex[1]: 0
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.6531053
+      weight[1]: 0.34689468
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 1
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.8029549
+      weight[1]: 0.19704509
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 1
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.81715125
+      weight[1]: 0.18284875
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 2
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.6400202
+      weight[1]: 0.3599798
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 2
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.7633385
+      weight[1]: 0.2366615
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 2
+      boneIndex[1]: 0
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.7667617
+      weight[1]: 0.23323828
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 2
+      boneIndex[1]: 0
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.65343356
+      weight[1]: 0.34656644
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 2
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.8451214
+      weight[1]: 0.15487862
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 2
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.7947192
+      weight[1]: 0.20528078
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 1
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.5959637
+      weight[1]: 0.40403628
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 1
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.8324992
+      weight[1]: 0.1675008
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 1
+      boneIndex[1]: 0
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.5579195
+      weight[1]: 0.4420805
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 1
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.74761933
+      weight[1]: 0.25238067
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 1
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.8392819
+      weight[1]: 0.16071808
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 2
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.6653205
+      weight[1]: 0.33467948
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 0
+      boneIndex[1]: 2
+      boneIndex[2]: 0
+      boneIndex[3]: 0
+    - weight[0]: 0.76504123
+      weight[1]: 0.23495877
+      weight[2]: 0
+      weight[3]: 0
+      boneIndex[0]: 2
+      boneIndex[1]: 0
+      boneIndex[2]: 0
       boneIndex[3]: 0
     secondaryTextures: []
     nameFileIdTable: {}

@@ -10,8 +10,9 @@ public class CraftingIngredientButton : MonoBehaviour
 	public Image Icon;
 	public Sprite[] Sprites;
 
-	public void Bind(Ingredient ingredient)
+	public void Bind(int index, Ingredient ingredient)
 	{
+		this.Index = index;
 		this.Icon.sprite = this.Sprites[(int)ingredient];
 	}
 

@@ -188,11 +188,16 @@ public class CustomerController : InteractibleElement
 
 	private IEnumerator ReceiveOrder()
 	{
-		// TODO: Check if order is valid.
-		for (int i = 0; i < this.Order.Ingredients.Count; i++)
-		{
+		bool orderMatches = CustomerOrder.Compare(this.Order.Ingredients, PlayerController.Instance.IngredientsInBag1) && CustomerOrder.Compare(this.Order.Ingredients2, PlayerController.Instance.IngredientsInBag2);
 
+		// Check if player did #2 first then #1.
+		if (!orderMatches)
+		{
+			orderMatches = CustomerOrder.Compare(this.Order.Ingredients, PlayerController.Instance.IngredientsInBag2) && CustomerOrder.Compare(this.Order.Ingredients2, PlayerController.Instance.IngredientsInBag1);
 		}
+
+		bool servedFast = true;
+		bool isGoodQuality = true;
 
 		PlayerController.Instance.RemoveHeldCompletedOrderIFN();
 		PlayerController.Instance.IngredientsOnCraftingBoard.Clear();
@@ -203,7 +208,19 @@ public class CustomerController : InteractibleElement
 
 		yield return new WaitForSeconds(2f);
 
-		this.Animator.CrossFade("ResultHappy", 0.05f);
+		if (orderMatches && servedFast && isGoodQuality)
+		{
+			this.Animator.CrossFade("ResultHappy", 0.05f);
+		}
+		else if (orderMatches)
+		{
+			this.Animator.CrossFade("ResultMid", 0.05f);
+		}
+		else
+		{
+			this.Animator.CrossFade("ResultAngry", 0.05f);
+		}
+
 		this.Animator.CrossFade("ThinkWobble", 0.05f);
 		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.None);
 

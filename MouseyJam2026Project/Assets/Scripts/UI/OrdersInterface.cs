@@ -18,6 +18,14 @@ public class OrdersInterface : MonoBehaviour
 		OrdersInterface.Instances.Remove(this);
 	}
 
+	private void Start()
+	{
+		for (int i = 0; i < this.OrderItems.Length; i++)
+		{
+			this.OrderItems[i].Unbind();
+		}
+	}
+
 	public static void RefreshAll()
 	{
 		for (int i = 0; i < OrdersInterface.Instances.Count; i++)

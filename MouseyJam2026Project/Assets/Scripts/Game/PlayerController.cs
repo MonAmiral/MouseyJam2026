@@ -15,6 +15,10 @@ public class PlayerController : MonoBehaviour
 	public List<Ingredient> HeldIngredients = new List<Ingredient>();
 	[System.NonSerialized]
 	public List<Ingredient> IngredientsOnCraftingBoard = new List<Ingredient>();
+	[System.NonSerialized]
+	public List<Ingredient> IngredientsInBag1 = new List<Ingredient>();
+	[System.NonSerialized]
+	public List<Ingredient> IngredientsInBag2 = new List<Ingredient>();
 
 	public SpriteRenderer[] HeldIngredientsSprites;
 	public Sprite[] IngredientSprites;

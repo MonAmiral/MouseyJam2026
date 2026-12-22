@@ -33,10 +33,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8223374147519783814}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3621854596962658252
 CanvasRenderer:
@@ -66,9 +66,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e36a670a38e91254abc3dcce937ad412, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 522905c45f69c004790f3029a7088fb7, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -198,11 +198,11 @@ MonoBehaviour:
   Index: 0
   Icon: {fileID: 7771593856014278964}
   Sprites:
-  - {fileID: 21300000, guid: 47c84cf30072fb24db1df43e9ebe6f6f, type: 3}
-  - {fileID: 21300000, guid: c26cf443b8e4a554eab79dd20a74e58a, type: 3}
-  - {fileID: 21300000, guid: c82233015c27d9643ac505de3bf6eaa6, type: 3}
-  - {fileID: 21300000, guid: e36a670a38e91254abc3dcce937ad412, type: 3}
-  - {fileID: 21300000, guid: 727468c9e1541bf41b9c82c4e7243302, type: 3}
+  - {fileID: 21300000, guid: 467561aad2e9b7d4096eeaeeb273b8d8, type: 3}
+  - {fileID: 21300000, guid: 201088e71ff06014c8f49f24d408d993, type: 3}
+  - {fileID: 21300000, guid: 8135a6af86ac9774dafcd0bae157a5e1, type: 3}
+  - {fileID: 21300000, guid: 522905c45f69c004790f3029a7088fb7, type: 3}
+  - {fileID: 21300000, guid: c610cb11ebb02384aaa4e4848c0f793c, type: 3}
 --- !u!114 &2170325810351371117
 MonoBehaviour:
   m_ObjectHideFlags: 0

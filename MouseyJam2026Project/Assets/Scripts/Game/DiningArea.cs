@@ -9,6 +9,7 @@ public class DiningArea : MonoBehaviour
 	public Transform[] CounterPositions;
 	public Transform[] WaitPositions;
 	public Transform Entrance;
+	public Transform PlayerSpawnPoint;
 
 	private void Awake()
 	{
