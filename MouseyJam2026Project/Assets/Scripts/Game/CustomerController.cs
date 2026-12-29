@@ -18,7 +18,34 @@ public class CustomerController : InteractibleElement
 	private Vector3 goalPosition;
 	private CustomerState currentState = CustomerState.Unset;
 
+	[System.NonSerialized]
 	public CustomerOrder Order;
+	private bool needsToPay, needsToTip;
+
+	public SpriteRenderer[] ColoredSprites;
+	public Gradient ColorGradient;
+
+	public AudioClip EntranceClip;
+	public AudioClip BubbleAppearClip, BubbleDisappearClip;
+	public AudioClip IngredientAppearClip;
+	public AudioClip HappyClip, MidClip, AngryClip;
+	public AudioClip OrderTicketClip;
+
+	public bool HasOrdered
+	{
+		get
+		{
+			return this.currentState > CustomerState.Ordering;
+		}
+	}
+
+	private float SFXVolume
+	{
+		get
+		{
+			return PlayerController.IsInDiningArea ? 0.75f : 0.1f;
+		}
+	}
 
 	public override void Start()
 	{
@@ -28,6 +55,17 @@ public class CustomerController : InteractibleElement
 
 		this.currentState = CustomerState.HeadedToOrderPosition;
 		this.goalPosition = DiningArea.Instance.PickOrderPosition();
+
+		AudioManager.Instance.PlaySound(this.EntranceClip, this.SFXVolume);
+
+		if (this.ColoredSprites.Length > 0)
+		{
+			Color color = this.ColorGradient.Evaluate(Random.Range(0f, 1f));
+			foreach (SpriteRenderer renderer in this.ColoredSprites)
+			{
+				renderer.color = color;
+			}
+		}
 	}
 
 	private void Update()
@@ -67,13 +105,14 @@ public class CustomerController : InteractibleElement
 		base.OnDestroy();
 
 		CustomerController.ActiveOrders.Remove(this.Order);
+		OrdersInterface.RefreshAll();
 	}
 
 	private void Arrive()
 	{
 		if (this.currentState == CustomerState.HeadedToExitPosition)
 		{
-			GameObject.Destroy(this.gameObject);
+			this.Leave();
 			return;
 		}
 
@@ -101,6 +140,7 @@ public class CustomerController : InteractibleElement
 
 		yield return new WaitForSeconds(1.5f);
 
+		AudioManager.Instance.PlaySound(this.BubbleAppearClip, this.SFXVolume);
 		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.Order);
 		this.Animator.CrossFade("TalkStart", 0.05f);
 
@@ -108,11 +148,13 @@ public class CustomerController : InteractibleElement
 
 		for (int i = 0; i < this.Order.Ingredients.Count; i++)
 		{
+			AudioManager.Instance.PlaySound(this.IngredientAppearClip, this.SFXVolume);
 			this.OrderIngredientSprite.color = Color.white;
 			this.OrderIngredientSprite.sprite = this.OrderIngredientSprites[(int)this.Order.Ingredients[i]];
 			yield return new WaitForSeconds(1f);
 		}
 
+		AudioManager.Instance.PlaySound(this.BubbleDisappearClip, this.SFXVolume);
 		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.None);
 		this.Animator.CrossFade("Idle", 0.05f);
 
@@ -127,6 +169,8 @@ public class CustomerController : InteractibleElement
 
 		CustomerController.ActiveOrders.Add(this.Order);
 		OrdersInterface.RefreshAll();
+
+		AudioManager.Instance.PlaySound(this.OrderTicketClip, this.SFXVolume);
 	}
 
 	public void GenerateOrder()
@@ -203,6 +247,7 @@ public class CustomerController : InteractibleElement
 		PlayerController.Instance.IngredientsOnCraftingBoard.Clear();
 		CraftingPhysicsManager.Instance.DestroyAllIngredients();
 
+		AudioManager.Instance.PlaySound(this.BubbleAppearClip, this.SFXVolume);
 		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.Result);
 		this.Animator.CrossFade("ThinkWobble", 0.05f);
 
@@ -211,16 +256,23 @@ public class CustomerController : InteractibleElement
 		if (orderMatches && servedFast && isGoodQuality)
 		{
 			this.Animator.CrossFade("ResultHappy", 0.05f);
+			AudioManager.Instance.PlaySound(this.HappyClip, this.SFXVolume);
+			this.needsToPay = true;
+			this.needsToTip = true;
 		}
 		else if (orderMatches)
 		{
 			this.Animator.CrossFade("ResultMid", 0.05f);
+			AudioManager.Instance.PlaySound(this.MidClip, this.SFXVolume);
+			this.needsToPay = true;
 		}
 		else
 		{
 			this.Animator.CrossFade("ResultAngry", 0.05f);
+			AudioManager.Instance.PlaySound(this.AngryClip, this.SFXVolume);
 		}
 
+		AudioManager.Instance.PlaySound(this.BubbleDisappearClip, this.SFXVolume);
 		this.Animator.CrossFade("ThinkWobble", 0.05f);
 		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.None);
 
@@ -228,6 +280,16 @@ public class CustomerController : InteractibleElement
 
 		this.currentState = CustomerState.HeadedToExitPosition;
 		this.goalPosition = DiningArea.Instance.Entrance.transform.position;
+	}
+
+	private void Leave()
+	{
+		if (this.needsToPay)
+		{
+			GameManager.Instance.EarnMoneyForOrder(this.Order, this.needsToTip);
+		}
+
+		GameObject.Destroy(this.gameObject);
 	}
 
 	public enum CustomerState

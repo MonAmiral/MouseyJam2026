@@ -66,7 +66,7 @@ public class CraftingPhysicsIngredient : MonoBehaviour
 
 			for (int i = this.Colliders.Count - 1; i >= 0; i--)
 			{
-				if (this.Colliders[i].attachedRigidbody.velocity.magnitude > 0.1f)
+				if (this.Colliders[i].attachedRigidbody.linearVelocity.magnitude > 0.1f)
 				{
 					timeImmobile = 0f;
 					break;

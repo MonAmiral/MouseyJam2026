@@ -8,6 +8,9 @@ public class GameInterface : MonoBehaviour
 
 	public OrderItem SelectedOrderItem;
 
+	public TMPro.TextMeshProUGUI MoneyLabel;
+	public AnimatedGain MoneyGain, TipGain;
+
 	private void Awake()
 	{
 		GameInterface.Instance = this;
@@ -16,6 +19,29 @@ public class GameInterface : MonoBehaviour
 	private void Start()
 	{
 		this.SelectedOrderItem.Unbind();
+	}
+
+	private void Update()
+	{
+		if (Input.GetKeyDown(KeyCode.Escape))
+		{
+			if (CraftingInterface.Instance.IsVisible)
+			{
+				CraftingInterface.Instance.UI_Close();
+			}
+		}
+	}
+
+	public void RefreshMoney()
+	{
+		this.MoneyLabel.text = GameManager.Instance.Money.ToString("0.00");
+	}
+
+	public void ShowDayRecap()
+	{
+		// Refresh fields.
+
+		// Play anim.
 	}
 
 	public void UI_SelectOrder(CustomerOrder order)
@@ -28,5 +54,10 @@ public class GameInterface : MonoBehaviour
 		{
 			this.SelectedOrderItem.Unbind();
 		}
+	}
+
+	public void UI_CloseDayRecap()
+	{
+
 	}
 }

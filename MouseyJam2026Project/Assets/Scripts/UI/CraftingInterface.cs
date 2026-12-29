@@ -12,9 +12,10 @@ public class CraftingInterface : MonoBehaviour
 	private CraftingIngredientButton[] buttons;
 	private int inventoryOffset;
 
-	private bool isVisible;
+	[System.NonSerialized]
+	public bool IsVisible;
 
-	public Button ConfirmButton;
+	public Button ConfirmButton, TrashButton;
 
 	private void Awake()
 	{
@@ -31,14 +32,6 @@ public class CraftingInterface : MonoBehaviour
 		}
 	}
 
-	private void Update()
-	{
-		if (this.isVisible && Input.GetKeyDown(KeyCode.Escape))
-		{
-			this.EnablePlayerAndHideInterface();
-		}
-	}
-
 	public void DisablePlayerAndShowInterface()
 	{
 		PlayerController.Instance.enabled = false;
@@ -48,7 +41,7 @@ public class CraftingInterface : MonoBehaviour
 		this.Animator.Play("CraftingShow");
 		this.RefreshInventory();
 
-		this.isVisible = true;
+		this.IsVisible = true;
 	}
 
 	public void EnablePlayerAndHideInterface()
@@ -57,7 +50,7 @@ public class CraftingInterface : MonoBehaviour
 
 		this.Animator.Play("CraftingHide");
 
-		this.isVisible = false;
+		this.IsVisible = false;
 	}
 
 	public void RefreshInventory()
@@ -98,6 +91,7 @@ public class CraftingInterface : MonoBehaviour
 		}
 
 		this.ConfirmButton.interactable = PlayerController.Instance.IngredientsOnCraftingBoard.Count > 0 && (PlayerController.Instance.IngredientsInBag1.Count == 0 || PlayerController.Instance.IngredientsInBag2.Count == 0);
+		this.TrashButton.interactable = PlayerController.Instance.IngredientsOnCraftingBoard.Count > 0;
 	}
 
 	public void UI_ConfirmOrder()
@@ -126,6 +120,12 @@ public class CraftingInterface : MonoBehaviour
 		}
 
 		this.UI_Close();
+	}
+
+	public void UI_Trash()
+	{
+		PlayerController.Instance.IngredientsOnCraftingBoard.Clear();
+		CraftingPhysicsManager.Instance.DestroyAllIngredients();
 	}
 
 	public void UI_Close()

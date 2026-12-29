@@ -8,6 +8,8 @@ public class OrdersInterface : MonoBehaviour
 
 	public OrderItem[] OrderItems;
 
+	private bool isDirty = true;
+
 	private void Awake()
 	{
 		OrdersInterface.Instances.Add(this);
@@ -30,7 +32,16 @@ public class OrdersInterface : MonoBehaviour
 	{
 		for (int i = 0; i < OrdersInterface.Instances.Count; i++)
 		{
-			OrdersInterface.Instances[i].Refresh();
+			OrdersInterface.Instances[i].isDirty = true;
+		}
+	}
+
+	public void Update()
+	{
+		if (this.isDirty)
+		{
+			this.isDirty = false;
+			this.Refresh();
 		}
 	}
 

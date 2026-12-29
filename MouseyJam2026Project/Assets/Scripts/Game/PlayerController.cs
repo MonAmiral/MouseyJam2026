@@ -5,6 +5,7 @@ using UnityEngine;
 public class PlayerController : MonoBehaviour
 {
 	public static PlayerController Instance;
+	public static bool IsInDiningArea;
 
 	public Rigidbody2D Rigidbody;
 	public float Speed;
@@ -38,6 +39,8 @@ public class PlayerController : MonoBehaviour
 	private void Start()
 	{
 		Application.targetFrameRate = 60;
+
+		PlayerController.IsInDiningArea = true;
 	}
 
 	public void Update()
@@ -145,6 +148,8 @@ public class PlayerController : MonoBehaviour
 	{
 		this.transform.position = position;
 		this.Animator.SetBool("IsMoving", false);
+
+		PlayerController.IsInDiningArea = !PlayerController.IsInDiningArea;
 	}
 
 	public void TryGrabIngredient(Ingredient ingredient)

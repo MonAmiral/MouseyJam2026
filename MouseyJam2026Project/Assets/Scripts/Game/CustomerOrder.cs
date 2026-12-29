@@ -24,6 +24,26 @@ public class CustomerOrder
 
 		return true;
 	}
+
+	public float GetValue()
+	{
+		float value = 0;
+
+		value += this.GetValue(this.Ingredients);
+		value += this.GetValue(this.Ingredients2);
+
+		return value;
+	}
+
+	private float GetValue(List<Ingredient> ingredients)
+	{
+		if (ingredients.Count == 0)
+		{
+			return 0f;
+		}
+
+		return 10 + ingredients.Count - 2;
+	}
 }
 
 public enum Ingredient
