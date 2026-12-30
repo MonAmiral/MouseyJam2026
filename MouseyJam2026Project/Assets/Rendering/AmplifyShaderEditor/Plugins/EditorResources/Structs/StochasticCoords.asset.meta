@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 67f1468ea4fc4d8ea7cbdae9a0fd6155
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 68570
+  packageName: Amplify Shader Editor
+  packageVersion: 1.9.9.16
+  assetPath: Assets/AmplifyShaderEditor/Plugins/EditorResources/Structs/StochasticCoords.asset
+  uploadId: 1081684

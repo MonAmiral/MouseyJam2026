@@ -1,0 +1,187 @@
+#pragma kernel CSPrepare
+#pragma kernel CSMain
+
+// Relaxed cone map precomputation for relief / relaxed-cone mapping.
+//
+// Algorithm: "Relaxed Cone Stepping for Relief Mapping", GPU Gems 3, Chapter 18.
+// https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-18-relaxed-cone-stepping-relief-mapping
+//
+// Output ( RGBA ): RGB = height ( same as the source ), A = relaxed cone ratio. This is the layout the
+// Amplify "Relief Mapping" node expects in Relaxed Cone mode ( height in Green, cone ratio in Alpha ),
+// and it still reads as a regular height map in Relief mode.
+// The cone ratio is a horizontal/vertical distance ratio, so it is identical whether measured in
+// height space ( here ) or the node's depth space ( z -> 1 - z preserves vertical distances ).
+
+Texture2D<float4> _HeightMap;
+RWTexture2D<float> _HeightTarget;
+Texture2D<float> _Height;           // decoded height, one texel per output texel
+RWTexture2D<float4> _TargetMap;
+RWBuffer<int> _SignalBuffer;        // written each dispatch to force a GPU flush between tiles
+
+SamplerState sampler_HeightMap;
+
+float2 _Size;
+float2 _RcpSize;
+int _SearchSteps;
+float _RcpSearchSteps;
+int _TileSize;
+float2 _TileOffset;
+float _MaxHeight;
+float2 _Wrap;       // per axis, 1 when the height map repeats along it, 0 otherwise
+float _SrcSRGB;     // 1 when the source height map is imported as sRGB, 0 when linear
+float4 _ChannelMask; // 1 on the source channel holding the height, 0 on the others
+
+float2 TexelToUV( int2 texel )
+{
+	return ( ( float2 )texel + 0.5 ) * _RcpSize;
+}
+
+// The height map is bound as linear ( the C# side forces sRGB off while generating, so every read
+// returns the raw stored bytes ). Apply the sRGB -> linear curve here when the source is actually sRGB,
+// so the generator reads the height exactly as the Relief Mapping node does at runtime ( the node samples
+// the sRGB height map decoded ). Without this the generated height is gamma-offset from Basic Relief.
+float SRGBToLinear( float c )
+{
+	return ( c <= 0.04045 ) ? ( c / 12.92 ) : pow( abs( ( c + 0.055 ) / 1.055 ), 2.4 );
+}
+
+// Inverse curve, used to encode the output height when the source ( and therefore the cone map ) is sRGB.
+// ReadPixels copies the RT bytes through unchanged, so the encode has to happen here: the sRGB import then
+// decodes the height back to the linear value the node marches against, matching Basic Relief.
+float LinearToSRGB( float c )
+{
+	return ( c <= 0.0031308 ) ? ( c * 12.92 ) : ( 1.055 * pow( abs( c ), 1.0 / 2.4 ) - 0.055 );
+}
+
+float DecodeHeight( float h )
+{
+	return ( _SrcSRGB != 0.0 ) ? SRGBToLinear( h ) : h;
+}
+
+float SampleHeight( float2 uv )
+{
+	return DecodeHeight( dot( _HeightMap.SampleLevel( sampler_HeightMap, uv, 0 ), _ChannelMask ) );
+}
+
+// Copies the decoded height into a texture with exactly one texel per output texel, so the search can
+// read it by texel and skip the decode.
+[numthreads( 16, 16, 1 )]
+void CSPrepare( uint3 threadId : SV_DispatchThreadID )
+{
+	if ( any( threadId.xy >= ( uint2 )_Size ) )
+	{
+		return;
+	}
+
+	// @diogo: read by UV, never by texel; the uploaded mip 0 can be smaller than _Size
+	// ( quality level texture mipmap limit ) and a texel Load then crops the map to a corner
+	_HeightTarget[ threadId.xy ] = SampleHeight( TexelToUV( ( int2 )threadId.xy ) );
+}
+
+float LoadHeight( int2 texel )
+{
+	// @diogo: integer modulus is slow on the GPU; the half texel keeps the floor off the tile seams
+	int2 wrapped = texel - ( int2 )_Size * ( int2 )floor( ( ( float2 )texel + 0.5 ) * _RcpSize );
+	return _Height.Load( int3( wrapped, 0 ) );
+}
+
+// Narrows the cone at the base texel so it still clears the surface sample at 'texel'. The cone is
+// "relaxed" - it is allowed to pierce the height field once, so when the straight test fails we march
+// the ray from the sample point and use the position where it would re-enter the surface to derive the ratio.
+void UpdateConeRatio( float baseHeight, float2 baseTexCoord, int2 texel, inout float coneRatio )
+{
+	// @diogo: outside the map there is only something to test along an axis that repeats
+	if ( any( ( texel < 0 || texel >= ( int2 )_Size ) && _Wrap == 0.0 ) )
+	{
+		return;
+	}
+
+	float3 src = float3( baseTexCoord, 1.0 + 0.001 );
+	float3 dst = float3( TexelToUV( texel ), 0.0 );
+
+	float dist = length( dst.xy - baseTexCoord );
+	if ( dist > coneRatio * ( _MaxHeight - baseHeight ) )
+	{
+		return;
+	}
+
+	dst.z = LoadHeight( texel );
+	if ( ( dst.z <= baseHeight ) || ( dist > coneRatio * ( dst.z - baseHeight ) ) )
+	{
+		return;
+	}
+
+	float3 dir = dst - src;
+	float3 step = ( dir / -dir.z ) * dst.z * _RcpSearchSteps;
+
+	float3 p = dst + step;
+	for ( int i = 1; i < _SearchSteps; i++ )
+	{
+		// @diogo: the ratio only grows along the march, past the current one it cannot narrow the cone
+		if ( length( p.xy - baseTexCoord ) > coneRatio * ( p.z - baseHeight ) )
+		{
+			break;
+		}
+
+		float height = SampleHeight( p.xy );
+		if ( height >= p.z )
+		{
+			p += step;
+		}
+		else
+		{
+			break;
+		}
+	}
+
+	if ( p.z > baseHeight )
+	{
+		coneRatio = min( coneRatio, length( p.xy - baseTexCoord ) / ( p.z - baseHeight ) );
+	}
+}
+
+[numthreads( 16, 16, 1 )]
+void CSMain( uint3 threadId : SV_DispatchThreadID )
+{
+	int2 size = ( int2 )_Size;
+	int2 baseTexel = ( int2 )threadId.xy + ( int2 )_TileOffset;
+	if ( any( ( int2 )threadId.xy >= _TileSize ) || any( baseTexel >= size ) )
+	{
+		return;
+	}
+
+	float2 baseTexCoord = TexelToUV( baseTexel );
+	float baseHeight = LoadHeight( baseTexel );
+	float coneRatio = 1.0;
+
+	// @diogo: square rings of growing radius; a texel on ring r is at least r texels away, so once
+	// that distance clears the cone at the tallest height in the map no farther ring can narrow it
+	float ringStep = min( _RcpSize.x, _RcpSize.y );
+	int ringCount = max( size.x, size.y );
+	for ( int r = 1; r <= ringCount; r++ )
+	{
+		if ( r * ringStep > coneRatio * ( _MaxHeight - baseHeight ) )
+		{
+			break;
+		}
+
+		for ( int k = -r; k <= r; k++ )
+		{
+			UpdateConeRatio( baseHeight, baseTexCoord, baseTexel + int2( k, -r ), coneRatio );
+			UpdateConeRatio( baseHeight, baseTexCoord, baseTexel + int2( k, r ), coneRatio );
+		}
+
+		for ( int m = 1 - r; m < r; m++ )
+		{
+			UpdateConeRatio( baseHeight, baseTexCoord, baseTexel + int2( -r, m ), coneRatio );
+			UpdateConeRatio( baseHeight, baseTexCoord, baseTexel + int2( r, m ), coneRatio );
+		}
+	}
+
+	// Store the height in the source's color space so the cone map can mirror the source's sRGB flag; the cone
+	// ratio in alpha stays linear ( the sRGB import leaves alpha untouched ).
+	float storedHeight = ( _SrcSRGB != 0.0 ) ? LinearToSRGB( baseHeight ) : baseHeight;
+	_TargetMap[ baseTexel ] = float4( storedHeight, storedHeight, storedHeight, coneRatio );
+
+	_SignalBuffer[ 0 ] = 1;
+}

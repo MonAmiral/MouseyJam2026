@@ -22,7 +22,6 @@ public class PlayerController : MonoBehaviour
 	public List<Ingredient> IngredientsInBag2 = new List<Ingredient>();
 
 	public SpriteRenderer[] HeldIngredientsSprites;
-	public Sprite[] IngredientSprites;
 	private Vector3 ingredientLastPosition;
 
 	private float altitude;
@@ -30,6 +29,9 @@ public class PlayerController : MonoBehaviour
 	public AnimationCurve JumpCurve;
 
 	private InteractibleElement hoveredElement;
+
+	[System.NonSerialized]
+	public bool CanAct = true;
 
 	private void Awake()
 	{
@@ -69,9 +71,14 @@ public class PlayerController : MonoBehaviour
 
 	private void UpdateMovement()
 	{
-		Vector3 movement = new Vector3(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")) * this.Speed;
-		this.Rigidbody.MovePosition(this.transform.position + movement * Time.deltaTime);
+		Vector3 movement = Vector3.zero;
 
+		if (this.CanAct)
+		{
+			movement = new Vector3(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical")) * this.Speed;
+		}
+
+		this.Rigidbody.MovePosition(this.transform.position + movement * Time.deltaTime);
 		this.Animator.SetBool("IsMoving", movement.sqrMagnitude > 0);
 	}
 
@@ -92,7 +99,7 @@ public class PlayerController : MonoBehaviour
 			this.Animator.SetFloat("Altitude", this.altitude);
 		}
 
-		if (Input.GetButtonDown("Jump"))
+		if (this.CanAct && Input.GetButtonDown("Jump"))
 		{
 			this.jumpTime = 0;
 
@@ -106,20 +113,28 @@ public class PlayerController : MonoBehaviour
 	private void UpdateInteractions()
 	{
 		InteractibleElement closest = null;
-		float shortestDistance = 1f;
-		for (int i = 0; i < InteractibleElement.Instances.Count; i++)
+		if (this.CanAct)
 		{
-			InteractibleElement candidate = InteractibleElement.Instances[i];
-			Vector3 toCandidate = this.transform.position - candidate.transform.position;
-			toCandidate.z = 0;
-
-			float distance = toCandidate.magnitude;
-
-			distance += Mathf.Abs(candidate.Altitude - this.altitude) / 2f;
-			if (distance < shortestDistance)
+			float shortestDistance = 1f;
+			for (int i = 0; i < InteractibleElement.Instances.Count; i++)
 			{
-				shortestDistance = distance;
-				closest = candidate;
+				InteractibleElement candidate = InteractibleElement.Instances[i];
+				if (!candidate.IsInteractible)
+				{
+					continue;
+				}
+
+				Vector3 toCandidate = this.transform.position - candidate.transform.position;
+				toCandidate.z = 0;
+
+				float distance = toCandidate.magnitude;
+
+				distance += Mathf.Abs(candidate.Altitude - this.altitude) / 2f;
+				if (distance < shortestDistance)
+				{
+					shortestDistance = distance;
+					closest = candidate;
+				}
 			}
 		}
 
@@ -167,7 +182,7 @@ public class PlayerController : MonoBehaviour
 		}
 
 		this.HeldIngredientsSprites[this.HeldIngredients.Count].enabled = true;
-		this.HeldIngredientsSprites[this.HeldIngredients.Count].sprite = this.IngredientSprites[(int)ingredient];
+		this.HeldIngredientsSprites[this.HeldIngredients.Count].sprite = GameManager.Instance.IngredientSprites[(int)ingredient];
 		this.HeldIngredients.Add(ingredient);
 
 		this.Animator.SetBool("IsOverburdened", this.HeldIngredients.Count >= this.HeldIngredientsSprites.Length);

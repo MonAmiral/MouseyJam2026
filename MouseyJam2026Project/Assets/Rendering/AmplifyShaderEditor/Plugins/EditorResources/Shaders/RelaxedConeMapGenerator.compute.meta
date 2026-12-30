@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 7cf5ed7b54f94f80928564a4c24998fd
+ComputeShaderImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 68570
+  packageName: Amplify Shader Editor
+  packageVersion: 1.9.9.16
+  assetPath: Assets/AmplifyShaderEditor/Plugins/EditorResources/Shaders/RelaxedConeMapGenerator.compute
+  uploadId: 1081684

@@ -14,6 +14,13 @@ public class GameManager : MonoBehaviour
 	public float Money = 10;
 	public AudioClip PayClip, TipClip;
 
+	public Sprite[] IngredientSprites;
+
+	public int ClientsSuccessfullyServed = 0;
+	public int ClientsUnsuccessfullyServed = 0;
+	public float MoneyEarned = 0;
+	public float TipsEarned = 0;
+
 	private void Awake()
 	{
 		Instance = this;
@@ -31,14 +38,21 @@ public class GameManager : MonoBehaviour
 		TimeInterface.SetDay(this.CurrentDayNumber);
 		TimeInterface.SetTime(0);
 
+		PlayerController.Instance.CanAct = true;
+
+		this.ClientsSuccessfullyServed = 0;
+		this.ClientsUnsuccessfullyServed = 0;
+		this.MoneyEarned = 0;
+		this.TipsEarned = 0;
+
 		yield return new WaitForSeconds(2);
 
 		yield return this.ElapseTimeAndSpawnClients();
 
 		yield return CustomersManager.Instance.WaitForClientsToLeave();
 
-		PlayerController.Instance.enabled = false;
-		GameInterface.Instance.ShowDayRecap();
+		PlayerController.Instance.CanAct = false;
+		DayRecapInterface.Instance.Show();
 	}
 
 	private IEnumerator ElapseTimeAndSpawnClients()
@@ -69,12 +83,20 @@ public class GameManager : MonoBehaviour
 			}
 
 			yield return new WaitForSeconds(1);
+
+			if (Input.GetKey(KeyCode.Alpha1))
+			{
+				break;
+			}
 		}
 	}
 
 	public void EarnMoneyForOrder(CustomerOrder order, bool addTip)
 	{
+		this.ClientsSuccessfullyServed++;
+
 		float amount = order.GetValue();
+		this.MoneyEarned += amount;
 
 		GameInterface.Instance.MoneyGain.Show(amount);
 		this.Money += amount;
@@ -85,6 +107,7 @@ public class GameManager : MonoBehaviour
 		if (addTip)
 		{
 			this.StartCoroutine(this.GiveTip(amount * 0.1f));
+			this.TipsEarned += amount * 0.1f;
 		}
 	}
 
@@ -97,5 +120,13 @@ public class GameManager : MonoBehaviour
 		GameInterface.Instance.RefreshMoney();
 
 		AudioManager.Instance.PlaySound(this.TipClip);
+	}
+
+	public void UI_GoToNextDay()
+	{
+		GameInterface.Instance.DayEndCurtain.Play("Hide");
+
+		this.CurrentDayNumber++;
+		this.StartCoroutine(this.DoDay());
 	}
 }

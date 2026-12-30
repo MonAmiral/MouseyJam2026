@@ -6,12 +6,21 @@ public abstract class InteractibleElement : MonoBehaviour
 {
 	public static List<InteractibleElement> Instances = new List<InteractibleElement>();
 
-	public GameObject HighlightGroup;
-
 	public float Altitude;
+
+	public GameObject HighlightGroup;
+	public List<Renderer> HighlightRenderers = new List<Renderer>();
+	private MaterialPropertyBlock propertyBlock;
+
+	[System.NonSerialized]
+	public bool IsInteractible = true;
 
 	public virtual void Start()
 	{
+		this.propertyBlock = new MaterialPropertyBlock();
+
+		this.HighlightGroup.SetActive(false);
+
 		Instances.Add(this);
 	}
 
@@ -22,7 +31,16 @@ public abstract class InteractibleElement : MonoBehaviour
 
 	public void Highlight(bool enabled)
 	{
-		this.HighlightGroup.SetActive(enabled);
+		if (this.HighlightGroup != null)
+		{
+			this.HighlightGroup.SetActive(enabled);
+		}
+
+		this.propertyBlock.SetColor("_Highlight", new Color(1f, 1f, 1f, enabled ? 0.8f : 0f));
+		for (int i = 0; i < this.HighlightRenderers.Count; i++)
+		{
+			this.HighlightRenderers[i].SetPropertyBlock(this.propertyBlock);
+		}
 	}
 
 	public abstract void Interact(PlayerController player);

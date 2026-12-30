@@ -10,20 +10,22 @@ public class CustomerController : InteractibleElement
 	public float Speed = 1f;
 
 	public SpriteRenderer OrderIngredientSprite;
-	public Sprite[] OrderIngredientSprites;
 
 	public Animator Animator;
 	private Vector3 lastPosition;
 
 	private Vector3 goalPosition;
 	private CustomerState currentState = CustomerState.Unset;
+	private float timeSpentWaiting;
 
 	[System.NonSerialized]
 	public CustomerOrder Order;
-	private bool needsToPay, needsToTip;
 
 	public SpriteRenderer[] ColoredSprites;
 	public Gradient ColorGradient;
+
+	public SpriteRenderer FrontFacingSprite;
+	public SpriteRenderer Arrow;
 
 	public AudioClip EntranceClip;
 	public AudioClip BubbleAppearClip, BubbleDisappearClip;
@@ -51,10 +53,14 @@ public class CustomerController : InteractibleElement
 	{
 		base.Start();
 
+		this.Arrow.enabled = false;
+
 		this.lastPosition = this.transform.position;
 
 		this.currentState = CustomerState.HeadedToOrderPosition;
 		this.goalPosition = DiningArea.Instance.PickOrderPosition();
+
+		this.IsInteractible = false;
 
 		AudioManager.Instance.PlaySound(this.EntranceClip, this.SFXVolume);
 
@@ -87,8 +93,11 @@ public class CustomerController : InteractibleElement
 
 			case CustomerState.Unset:
 			case CustomerState.Ordering:
-			case CustomerState.Waiting:
 			case CustomerState.ReceivingOrder:
+				break;
+
+			case CustomerState.Waiting:
+				this.timeSpentWaiting += Time.deltaTime;
 				break;
 		}
 	}
@@ -104,8 +113,11 @@ public class CustomerController : InteractibleElement
 	{
 		base.OnDestroy();
 
-		CustomerController.ActiveOrders.Remove(this.Order);
-		OrdersInterface.RefreshAll();
+		if (this.currentState < CustomerState.HeadedToExitPosition)
+		{
+			CustomerController.ActiveOrders.Remove(this.Order);
+			OrdersInterface.RefreshAll();
+		}
 	}
 
 	private void Arrive()
@@ -125,6 +137,7 @@ public class CustomerController : InteractibleElement
 				break;
 
 			case CustomerState.Waiting:
+				this.IsInteractible = true;
 				//this.StartCoroutine(this.ReceiveOrder());
 				break;
 		}
@@ -150,7 +163,7 @@ public class CustomerController : InteractibleElement
 		{
 			AudioManager.Instance.PlaySound(this.IngredientAppearClip, this.SFXVolume);
 			this.OrderIngredientSprite.color = Color.white;
-			this.OrderIngredientSprite.sprite = this.OrderIngredientSprites[(int)this.Order.Ingredients[i]];
+			this.OrderIngredientSprite.sprite = GameManager.Instance.IngredientSprites[(int)this.Order.Ingredients[i]];
 			yield return new WaitForSeconds(1f);
 		}
 
@@ -176,13 +189,14 @@ public class CustomerController : InteractibleElement
 	public void GenerateOrder()
 	{
 		this.Order = new CustomerOrder();
+		this.Order.Customer = this;
 
 		this.GenerateIngredientsList(this.Order.Ingredients);
 
-		//if (Random.Range(0, 100) < 80)
-		//{
-		//	this.GenerateIngredientsList(this.Order.Ingredients2);
-		//}
+		if (Random.Range(0, 100) < 70)
+		{
+			this.GenerateIngredientsList(this.Order.Ingredients2);
+		}
 	}
 
 	private void GenerateIngredientsList(List<Ingredient> ingredients)
@@ -207,11 +221,6 @@ public class CustomerController : InteractibleElement
 			ingredients.Add(Ingredient.Cheese);
 		}
 
-		if (Random.Range(0, 100) < 50)
-		{
-			ingredients.Add(Ingredient.Mustard);
-		}
-
 		ingredients.Add(Ingredient.Bread);
 	}
 
@@ -232,20 +241,41 @@ public class CustomerController : InteractibleElement
 
 	private IEnumerator ReceiveOrder()
 	{
-		bool orderMatches = CustomerOrder.Compare(this.Order.Ingredients, PlayerController.Instance.IngredientsInBag1) && CustomerOrder.Compare(this.Order.Ingredients2, PlayerController.Instance.IngredientsInBag2);
+		this.IsInteractible = false;
+		this.Arrow.enabled = false;
+
+		// Select this client's order in the UI.
+		if (GameInterface.Instance.SelectedOrderItem.Order == null || GameInterface.Instance.SelectedOrderItem.Order.Customer != this)
+		{
+			GameInterface.Instance.UI_SelectOrder(this.Order);
+		}
+
+		List<bool> results = new List<bool>();
+		int ingredients1Mistakes = CustomerOrder.Compare(this.Order.Ingredients, PlayerController.Instance.IngredientsInBag1, results);
+		int ingredients2Mistakes = CustomerOrder.Compare(this.Order.Ingredients2, PlayerController.Instance.IngredientsInBag2, results);
+		bool orderMatches = ingredients1Mistakes == 0 && ingredients2Mistakes == 0;
 
 		// Check if player did #2 first then #1.
 		if (!orderMatches)
 		{
-			orderMatches = CustomerOrder.Compare(this.Order.Ingredients, PlayerController.Instance.IngredientsInBag2) && CustomerOrder.Compare(this.Order.Ingredients2, PlayerController.Instance.IngredientsInBag1);
+			List<bool> altResults = new List<bool>();
+			int altIngredients1Mistakes = CustomerOrder.Compare(this.Order.Ingredients, PlayerController.Instance.IngredientsInBag2, altResults);
+			int altIngredients2Mistakes = CustomerOrder.Compare(this.Order.Ingredients2, PlayerController.Instance.IngredientsInBag1, altResults);
+			if (altIngredients1Mistakes + altIngredients2Mistakes < ingredients1Mistakes + ingredients2Mistakes)
+			{
+				results = altResults;
+				orderMatches = altIngredients1Mistakes == 0 && altIngredients2Mistakes == 0;
+			}
 		}
+
+		this.StartCoroutine(GameInterface.Instance.SelectedOrderItem.ShowResults(orderMatches, results, this.timeSpentWaiting));
 
 		bool servedFast = true;
 		bool isGoodQuality = true;
 
 		PlayerController.Instance.RemoveHeldCompletedOrderIFN();
-		PlayerController.Instance.IngredientsOnCraftingBoard.Clear();
-		CraftingPhysicsManager.Instance.DestroyAllIngredients();
+		PlayerController.Instance.IngredientsInBag1.Clear();
+		PlayerController.Instance.IngredientsInBag2.Clear();
 
 		AudioManager.Instance.PlaySound(this.BubbleAppearClip, this.SFXVolume);
 		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.Result);
@@ -257,14 +287,11 @@ public class CustomerController : InteractibleElement
 		{
 			this.Animator.CrossFade("ResultHappy", 0.05f);
 			AudioManager.Instance.PlaySound(this.HappyClip, this.SFXVolume);
-			this.needsToPay = true;
-			this.needsToTip = true;
 		}
 		else if (orderMatches)
 		{
 			this.Animator.CrossFade("ResultMid", 0.05f);
 			AudioManager.Instance.PlaySound(this.MidClip, this.SFXVolume);
-			this.needsToPay = true;
 		}
 		else
 		{
@@ -276,7 +303,20 @@ public class CustomerController : InteractibleElement
 		this.Animator.CrossFade("ThinkWobble", 0.05f);
 		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.None);
 
+		if (orderMatches)
+		{
+			GameManager.Instance.EarnMoneyForOrder(this.Order, servedFast && isGoodQuality);
+			yield return new WaitForSeconds(1f);
+		}
+		else
+		{
+			GameManager.Instance.ClientsUnsuccessfullyServed++;
+		}
+
 		yield return new WaitForSeconds(2f);
+		
+		CustomerController.ActiveOrders.Remove(this.Order);
+		OrdersInterface.RefreshAll();
 
 		this.currentState = CustomerState.HeadedToExitPosition;
 		this.goalPosition = DiningArea.Instance.Entrance.transform.position;
@@ -284,11 +324,6 @@ public class CustomerController : InteractibleElement
 
 	private void Leave()
 	{
-		if (this.needsToPay)
-		{
-			GameManager.Instance.EarnMoneyForOrder(this.Order, this.needsToTip);
-		}
-
 		GameObject.Destroy(this.gameObject);
 	}
 

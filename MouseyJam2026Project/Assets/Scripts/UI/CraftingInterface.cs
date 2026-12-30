@@ -34,7 +34,7 @@ public class CraftingInterface : MonoBehaviour
 
 	public void DisablePlayerAndShowInterface()
 	{
-		PlayerController.Instance.enabled = false;
+		PlayerController.Instance.CanAct = false;
 
 		this.inventoryOffset = 0;
 
@@ -46,7 +46,7 @@ public class CraftingInterface : MonoBehaviour
 
 	public void EnablePlayerAndHideInterface()
 	{
-		PlayerController.Instance.enabled = true;
+		PlayerController.Instance.CanAct = true;
 
 		this.Animator.Play("CraftingHide");
 
@@ -101,10 +101,12 @@ public class CraftingInterface : MonoBehaviour
 			if (PlayerController.Instance.IngredientsInBag1.Count == 0)
 			{
 				PlayerController.Instance.IngredientsInBag1.AddRange(PlayerController.Instance.IngredientsOnCraftingBoard);
+				PlayerController.Instance.TryGrabIngredient(Ingredient.CompletedOrder);
 			}
 			else if (PlayerController.Instance.IngredientsInBag2.Count == 0)
 			{
 				PlayerController.Instance.IngredientsInBag2.AddRange(PlayerController.Instance.IngredientsOnCraftingBoard);
+				this.UI_Close();
 			}
 			else
 			{
@@ -116,10 +118,8 @@ public class CraftingInterface : MonoBehaviour
 			PlayerController.Instance.IngredientsOnCraftingBoard.Clear();
 			CraftingPhysicsManager.Instance.DestroyAllIngredients();
 
-			PlayerController.Instance.TryGrabIngredient(Ingredient.CompletedOrder);
+			this.RefreshInventory();
 		}
-
-		this.UI_Close();
 	}
 
 	public void UI_Trash()

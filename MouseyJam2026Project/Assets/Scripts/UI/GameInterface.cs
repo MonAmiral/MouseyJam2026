@@ -11,6 +11,8 @@ public class GameInterface : MonoBehaviour
 	public TMPro.TextMeshProUGUI MoneyLabel;
 	public AnimatedGain MoneyGain, TipGain;
 
+	public Animator DayEndCurtain;
+
 	private void Awake()
 	{
 		GameInterface.Instance = this;
@@ -37,15 +39,18 @@ public class GameInterface : MonoBehaviour
 		this.MoneyLabel.text = GameManager.Instance.Money.ToString("0.00");
 	}
 
-	public void ShowDayRecap()
+	public void UI_CloseDayRecap()
 	{
-		// Refresh fields.
 
-		// Play anim.
 	}
 
 	public void UI_SelectOrder(CustomerOrder order)
 	{
+		if (this.SelectedOrderItem.Order != null && this.SelectedOrderItem.Order.Customer != null)
+		{
+			this.SelectedOrderItem.Order.Customer.Arrow.enabled = false;
+		}
+
 		if (this.SelectedOrderItem.Order != order)
 		{
 			this.SelectedOrderItem.Bind(order);
@@ -54,10 +59,11 @@ public class GameInterface : MonoBehaviour
 		{
 			this.SelectedOrderItem.Unbind();
 		}
-	}
 
-	public void UI_CloseDayRecap()
-	{
+		if (this.SelectedOrderItem.Order != null)
+		{
+			this.SelectedOrderItem.Order.Customer.Arrow.enabled = true;
+		}
 
 	}
 }

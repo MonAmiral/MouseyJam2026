@@ -6,15 +6,28 @@ public class IngredientBox : InteractibleElement
 {
 	public Ingredient Ingredient;
 
-	public SpriteRenderer Renderer, TooltipRenderer;
-	public Sprite[] Sprites, TooltipSprites;
+	public SpriteRenderer[] Renderers;
 
 	public void SetIngredient(Ingredient ingredient)
 	{
+		this.IsInteractible = true;
 		this.Ingredient = ingredient;
 
-		this.Renderer.sprite = this.Sprites[(int)ingredient];
-		this.TooltipRenderer.sprite = this.TooltipSprites[(int)ingredient];
+		foreach (SpriteRenderer renderer in this.Renderers)
+		{
+			renderer.enabled = true;
+			renderer.sprite = GameManager.Instance.IngredientSprites[(int)ingredient];
+		}
+	}
+
+	public void Disable()
+	{
+		foreach (SpriteRenderer renderer in this.Renderers)
+		{
+			renderer.enabled = false;
+		}
+
+		this.IsInteractible = false;
 	}
 
 	public override void Interact(PlayerController player)

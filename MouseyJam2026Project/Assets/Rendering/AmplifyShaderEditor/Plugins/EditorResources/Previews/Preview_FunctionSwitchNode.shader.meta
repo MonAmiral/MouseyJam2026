@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: b4ef5dfc56ea43b7a5cc183ee019143c
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 68570
+  packageName: Amplify Shader Editor
+  packageVersion: 1.9.9.16
+  assetPath: Assets/AmplifyShaderEditor/Plugins/EditorResources/Previews/Preview_FunctionSwitchNode.shader
+  uploadId: 1081684
