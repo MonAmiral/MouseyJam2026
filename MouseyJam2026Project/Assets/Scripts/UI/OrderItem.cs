@@ -60,7 +60,7 @@ public class OrderItem : MonoBehaviour
 		this.gameObject.SetActive(false);
 	}
 
-	public IEnumerator ShowResults(bool allGood, List<bool> validIngredientsInOrder, float time)
+	public IEnumerator ShowResults(bool allGood, List<bool> validIngredientsInOrder, float time, float quality)
 	{
 		this.GetComponent<Animator>().Play("Result");
 
@@ -68,6 +68,10 @@ public class OrderItem : MonoBehaviour
 		this.NotAllIngredientsGood.SetActive(!allGood);
 
 		this.TimeLabel.text = $"{(int)time}s";
+		this.TimeLabel.color = time < CustomerController.SHORT_WAIT_TIME ? Color.royalBlue : Color.softRed;
+
+		this.QualityLabel.text = $"{(int)quality}%";
+		this.QualityLabel.color = quality >= CustomerController.GOOD_QUALITY ? Color.royalBlue : Color.softRed;
 
 		float delay = 1 / validIngredientsInOrder.Count;
 

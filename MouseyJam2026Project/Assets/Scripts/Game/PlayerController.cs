@@ -20,6 +20,7 @@ public class PlayerController : MonoBehaviour
 	public List<Ingredient> IngredientsInBag1 = new List<Ingredient>();
 	[System.NonSerialized]
 	public List<Ingredient> IngredientsInBag2 = new List<Ingredient>();
+	public float BagQuality;
 
 	public SpriteRenderer[] HeldIngredientsSprites;
 	private Vector3 ingredientLastPosition;

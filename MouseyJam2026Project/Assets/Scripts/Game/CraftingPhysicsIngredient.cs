@@ -89,5 +89,7 @@ public class CraftingPhysicsIngredient : MonoBehaviour
 		{
 			this.Colliders[i].attachedRigidbody.isKinematic = true;
 		}
+
+		Debug.Log($"Made {this} static. Score = {CraftingPhysicsManager.Instance.EvaluateQualityLoss()}");
 	}
 }

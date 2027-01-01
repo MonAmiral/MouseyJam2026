@@ -16,7 +16,7 @@ public class CharacterFlip : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		float deadZone = Time.fixedDeltaTime / 5f;
+		float deadZone = Time.fixedDeltaTime / 15f;
 
 		float movementX = this.transform.position.x - this.lastPosition.x;
 		if (movementX > deadZone || movementX < -deadZone)
@@ -32,5 +32,14 @@ public class CharacterFlip : MonoBehaviour
 		}
 
 		this.lastPosition = this.transform.position;
+	}
+
+	public void ForceFacing(float horizontal, float vertical)
+	{
+		this.lastPosition = this.transform.position;
+
+		this.LeftRight.localScale = new Vector3(Mathf.Sign(horizontal), 1, 1);
+		this.SpriteShowingBack.SetActive(vertical > 0);
+		this.SpriteShowingFront.SetActive(vertical < 0);
 	}
 }

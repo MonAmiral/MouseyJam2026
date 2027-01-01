@@ -102,6 +102,7 @@ public class CraftingInterface : MonoBehaviour
 			{
 				PlayerController.Instance.IngredientsInBag1.AddRange(PlayerController.Instance.IngredientsOnCraftingBoard);
 				PlayerController.Instance.TryGrabIngredient(Ingredient.CompletedOrder);
+				PlayerController.Instance.BagQuality = 100;
 			}
 			else if (PlayerController.Instance.IngredientsInBag2.Count == 0)
 			{
@@ -114,6 +115,8 @@ public class CraftingInterface : MonoBehaviour
 			}
 
 			// TODO: Play animation of putting it in the bag.
+
+			PlayerController.Instance.BagQuality -= CraftingPhysicsManager.Instance.EvaluateQualityLoss();
 
 			PlayerController.Instance.IngredientsOnCraftingBoard.Clear();
 			CraftingPhysicsManager.Instance.DestroyAllIngredients();

@@ -4,6 +4,9 @@ using UnityEngine;
 
 public class CustomerController : InteractibleElement
 {
+	public const float SHORT_WAIT_TIME = 45;
+	public const float GOOD_QUALITY = 90;
+
 	public static readonly List<CustomerOrder> ActiveOrders = new List<CustomerOrder>();
 
 	public Rigidbody2D Rigidbody;
@@ -17,6 +20,8 @@ public class CustomerController : InteractibleElement
 	private Vector3 goalPosition;
 	private CustomerState currentState = CustomerState.Unset;
 	private float timeSpentWaiting;
+	private WaitPosition waitAnchor;
+	public AnimationCurve JumpCurve;
 
 	[System.NonSerialized]
 	public CustomerOrder Order;
@@ -118,6 +123,12 @@ public class CustomerController : InteractibleElement
 			CustomerController.ActiveOrders.Remove(this.Order);
 			OrdersInterface.RefreshAll();
 		}
+
+		if (this.waitAnchor != null)
+		{
+			DiningArea.Instance.WaitPositions.Add(this.waitAnchor);
+			this.waitAnchor = null;
+		}
 	}
 
 	private void Arrive()
@@ -137,8 +148,7 @@ public class CustomerController : InteractibleElement
 				break;
 
 			case CustomerState.Waiting:
-				this.IsInteractible = true;
-				//this.StartCoroutine(this.ReceiveOrder());
+				this.StartWaiting();
 				break;
 		}
 	}
@@ -178,7 +188,12 @@ public class CustomerController : InteractibleElement
 		yield return new WaitForSeconds(1f);
 
 		this.currentState = CustomerState.HeadedToWaitPosition;
-		this.goalPosition = DiningArea.Instance.PickWaitPosition();
+		this.waitAnchor = DiningArea.Instance.PickWaitPosition();
+		this.goalPosition = this.waitAnchor.transform.position;
+		if (this.waitAnchor.PositionIn != null)
+		{
+			this.goalPosition = this.waitAnchor.PositionIn.position;
+		}
 
 		CustomerController.ActiveOrders.Add(this.Order);
 		OrdersInterface.RefreshAll();
@@ -222,6 +237,36 @@ public class CustomerController : InteractibleElement
 		}
 
 		ingredients.Add(Ingredient.Bread);
+	}
+
+	private void StartWaiting()
+	{
+		this.IsInteractible = true;
+
+		if (this.waitAnchor.MakeKinematic)
+		{
+			this.Rigidbody.bodyType = RigidbodyType2D.Kinematic;
+			this.StartCoroutine(this.SmoothlySnapToAnchor());
+		}
+
+		if (!string.IsNullOrEmpty(this.waitAnchor.Animation))
+		{
+			this.Animator.Play(this.waitAnchor.Animation);
+		}
+	}
+
+	private IEnumerator SmoothlySnapToAnchor()
+	{
+		Vector3 startPosition = this.transform.position;
+		float elapsedTime = 0f;
+		while (elapsedTime < 1f)
+		{
+			elapsedTime += Time.deltaTime;
+			this.transform.position = Vector3.Lerp(startPosition, this.waitAnchor.transform.position, this.JumpCurve.Evaluate(elapsedTime));
+			yield return null;
+		}
+
+		this.GetComponentInChildren<CharacterFlip>().ForceFacing(this.waitAnchor.transform.forward.x, this.waitAnchor.transform.forward.y);
 	}
 
 	public override void Interact(PlayerController player)
@@ -268,10 +313,10 @@ public class CustomerController : InteractibleElement
 			}
 		}
 
-		this.StartCoroutine(GameInterface.Instance.SelectedOrderItem.ShowResults(orderMatches, results, this.timeSpentWaiting));
+		this.StartCoroutine(GameInterface.Instance.SelectedOrderItem.ShowResults(orderMatches, results, this.timeSpentWaiting, PlayerController.Instance.BagQuality));
 
-		bool servedFast = true;
-		bool isGoodQuality = true;
+		bool servedFast = this.timeSpentWaiting < SHORT_WAIT_TIME;
+		bool isGoodQuality = PlayerController.Instance.BagQuality > GOOD_QUALITY;
 
 		PlayerController.Instance.RemoveHeldCompletedOrderIFN();
 		PlayerController.Instance.IngredientsInBag1.Clear();
@@ -280,6 +325,16 @@ public class CustomerController : InteractibleElement
 		AudioManager.Instance.PlaySound(this.BubbleAppearClip, this.SFXVolume);
 		this.Animator.SetInteger("BubbleShown", (int)BubbleIndex.Result);
 		this.Animator.CrossFade("ThinkWobble", 0.05f);
+
+		if (this.waitAnchor.PositionIn != null)
+		{
+			this.transform.position = this.waitAnchor.PositionIn.position;
+		}
+
+		if (this.waitAnchor.MakeKinematic)
+		{
+			this.Rigidbody.bodyType = RigidbodyType2D.Dynamic;
+		}
 
 		yield return new WaitForSeconds(2f);
 
@@ -320,6 +375,13 @@ public class CustomerController : InteractibleElement
 
 		this.currentState = CustomerState.HeadedToExitPosition;
 		this.goalPosition = DiningArea.Instance.Entrance.transform.position;
+		this.GetComponentInChildren<Collider2D>().isTrigger = false;
+
+		if (this.waitAnchor != null)
+		{
+			DiningArea.Instance.WaitPositions.Add(this.waitAnchor);
+			this.waitAnchor = null;
+		}
 	}
 
 	private void Leave()

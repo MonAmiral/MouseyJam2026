@@ -19,6 +19,8 @@ public class CraftingPhysicsManager : MonoBehaviour
 
 	private List<CraftingPhysicsIngredient> ingredientInstances = new List<CraftingPhysicsIngredient>();
 
+	public AnimationCurve PositionDifferenceScore, RotationDifferenceScore;
+
 	private void Awake()
 	{
 		CraftingPhysicsManager.Instance = this;
@@ -62,6 +64,35 @@ public class CraftingPhysicsManager : MonoBehaviour
 	{
 		Ray ray = this.Camera.ScreenPointToRay(Input.mousePosition);
 		return ray.origin + ray.direction * (this.transform.position.z - ray.origin.z) / ray.direction.z;
+	}
+
+	public float EvaluateQualityLoss()
+	{
+		float baseX = this.ingredientInstances[0].MainRigidbody.position.x;
+
+		float qualityLoss = 0;
+		for (int i = 0; i < this.ingredientInstances.Count; i++)
+		{
+			if (i > 0)
+			{
+				float positionDifference = this.ingredientInstances[i].MainRigidbody.position.x - baseX;
+				qualityLoss += this.PositionDifferenceScore.Evaluate(positionDifference);
+			}
+
+			float rotationDifference = (this.ingredientInstances[i].MainRigidbody.transform.eulerAngles.z - 90);
+			if (rotationDifference > 180)
+			{
+				rotationDifference -= 360;
+			}
+			else if (rotationDifference < -180)
+			{
+				rotationDifference += 360;
+			}
+
+			qualityLoss += this.RotationDifferenceScore.Evaluate(rotationDifference);
+		}
+
+		return qualityLoss;
 	}
 
 	public void DestroyAllIngredients()

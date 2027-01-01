@@ -7,7 +7,7 @@ public class DiningArea : MonoBehaviour
 	public static DiningArea Instance;
 
 	public Transform[] CounterPositions;
-	public Transform[] WaitPositions;
+	public List<WaitPosition> WaitPositions;
 	public Transform Entrance;
 	public Transform PlayerSpawnPoint;
 	public Transform CustomersContainer;
@@ -32,18 +32,11 @@ public class DiningArea : MonoBehaviour
 		return position / totalWeight;
 	}
 
-	public Vector3 PickWaitPosition()
+	public WaitPosition PickWaitPosition()
 	{
-		float totalWeight = 0f;
-		Vector3 position = Vector3.zero;
-
-		for (int i = 0; i < this.WaitPositions.Length; i++)
-		{
-			float weight = Random.Range(0f, 1f);
-			totalWeight += weight;
-			position += weight * this.WaitPositions[i].position;
-		}
-
-		return position / totalWeight;
+		int index = Random.Range(0, this.WaitPositions.Count);
+		WaitPosition anchor = this.WaitPositions[index];
+		this.WaitPositions.RemoveAt(index);
+		return anchor;
 	}
 }

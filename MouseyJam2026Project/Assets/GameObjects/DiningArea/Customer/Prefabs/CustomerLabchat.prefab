@@ -51,14 +51,14 @@ PrefabInstance:
     - target: {fileID: 6455641507543084393, guid: b3b82d6551583bc4c9f36bceeb791b9a, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: e4e8c3a8a833b6045afc6fc54e9c798b, type: 3}
+      objectReference: {fileID: 21300000, guid: 062ab9d1eef1e2a47b32f3e4c9e7dd87, type: 3}
     - target: {fileID: 6674228900743891643, guid: b3b82d6551583bc4c9f36bceeb791b9a, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 6c42405b7795c7044b2058fec9471123, type: 3}
+      objectReference: {fileID: 21300000, guid: 3af0855cdc64bde40bcdda544b4a81e3, type: 3}
     - target: {fileID: 7250929473691455555, guid: b3b82d6551583bc4c9f36bceeb791b9a, type: 3}
       propertyPath: m_Name
-      value: CustomerAri Variant
+      value: CustomerLabchat
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

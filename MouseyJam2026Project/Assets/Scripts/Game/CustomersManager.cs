@@ -23,17 +23,21 @@ public class CustomersManager : MonoBehaviour
 			return null;
 		}
 
+		if (DiningArea.Instance.WaitPositions.Count == 0)
+		{
+			return null;
+		}
+
 		CustomerController prefab;
 		if (unique)
 		{
-			List<CustomerController> prefabs = this.unusedUniqueCustomerPrefabs;
 			if (this.unusedUniqueCustomerPrefabs.Count == 0)
 			{
 				this.unusedUniqueCustomerPrefabs.AddRange(this.UniqueCustomerPrefabs);
 			}
 
-			prefab = prefabs[Random.Range(0, prefabs.Count)];
-			prefabs.Remove(prefab);
+			prefab = this.unusedUniqueCustomerPrefabs[Random.Range(0, this.unusedUniqueCustomerPrefabs.Count)];
+			this.unusedUniqueCustomerPrefabs.Remove(prefab);
 		}
 		else
 		{
