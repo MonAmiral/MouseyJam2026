@@ -28,6 +28,8 @@ public class CustomerController : InteractibleElement
 
 	public SpriteRenderer[] ColoredSprites;
 	public Gradient ColorGradient;
+	[System.NonSerialized]
+	public Color Color = Color.white;
 
 	public SpriteRenderer FrontFacingSprite;
 	public SpriteRenderer Arrow;
@@ -71,10 +73,11 @@ public class CustomerController : InteractibleElement
 
 		if (this.ColoredSprites.Length > 0)
 		{
-			Color color = this.ColorGradient.Evaluate(Random.Range(0f, 1f));
+			this.Color = this.ColorGradient.Evaluate(Random.Range(0f, 1f));
+			this.propertyBlock.SetColor("_Tint", this.Color);
 			foreach (SpriteRenderer renderer in this.ColoredSprites)
 			{
-				renderer.color = color;
+				renderer.SetPropertyBlock(this.propertyBlock);
 			}
 		}
 	}
@@ -245,7 +248,7 @@ public class CustomerController : InteractibleElement
 
 		if (this.waitAnchor.MakeKinematic)
 		{
-			this.Rigidbody.bodyType = RigidbodyType2D.Kinematic;
+			this.Rigidbody.bodyType = RigidbodyType2D.Static;
 			this.StartCoroutine(this.SmoothlySnapToAnchor());
 		}
 

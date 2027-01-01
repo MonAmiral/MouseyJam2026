@@ -51,7 +51,7 @@ public class OrderItem : MonoBehaviour
 		}
 
 		this.CustomerSprite.sprite = order.Customer.FrontFacingSprite.sprite;
-		this.CustomerSprite.color = order.Customer.FrontFacingSprite.color;
+		this.CustomerSprite.color = order.Customer.Color;
 	}
 
 	public void Unbind()

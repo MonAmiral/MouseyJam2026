@@ -10,7 +10,7 @@ public abstract class InteractibleElement : MonoBehaviour
 
 	public GameObject HighlightGroup;
 	public List<Renderer> HighlightRenderers = new List<Renderer>();
-	private MaterialPropertyBlock propertyBlock;
+	protected MaterialPropertyBlock propertyBlock;
 
 	[System.NonSerialized]
 	public bool IsInteractible = true;
@@ -37,6 +37,7 @@ public abstract class InteractibleElement : MonoBehaviour
 		}
 
 		this.propertyBlock.SetColor("_Highlight", new Color(1f, 1f, 1f, enabled ? 0.8f : 0f));
+		this.propertyBlock.SetFloat("_Width", enabled ? 3 / this.HighlightRenderers[0].transform.lossyScale.x : 0);
 		for (int i = 0; i < this.HighlightRenderers.Count; i++)
 		{
 			this.HighlightRenderers[i].SetPropertyBlock(this.propertyBlock);
