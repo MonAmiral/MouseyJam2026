@@ -49,7 +49,7 @@ AudioRandomContainer:
   m_Name: Music
   m_Volume: -17
   m_Pitch: 0
-  m_AutomaticTriggerTime: 5
+  m_AutomaticTriggerTime: 0.5
   m_LoopCount: 1
   m_VolumeRandomizationRange: {x: 0, y: 0}
   m_PitchRandomizationRange: {x: 0, y: 0}

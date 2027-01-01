@@ -37,7 +37,7 @@ public abstract class InteractibleElement : MonoBehaviour
 		}
 
 		this.propertyBlock.SetColor("_Highlight", new Color(1f, 1f, 1f, enabled ? 0.8f : 0f));
-		this.propertyBlock.SetFloat("_Width", enabled ? 3 / this.HighlightRenderers[0].transform.lossyScale.x : 0);
+		this.propertyBlock.SetFloat("_Width", enabled ? 3 / this.HighlightRenderers[0].transform.lossyScale.y : 0);
 		for (int i = 0; i < this.HighlightRenderers.Count; i++)
 		{
 			this.HighlightRenderers[i].SetPropertyBlock(this.propertyBlock);
