@@ -8,6 +8,7 @@ public class CraftingInterface : MonoBehaviour
 	public static CraftingInterface Instance;
 
 	public Animator Animator;
+	public Animator CameraAnimator;
 
 	private CraftingIngredientButton[] buttons;
 	private int inventoryOffset;
@@ -38,6 +39,7 @@ public class CraftingInterface : MonoBehaviour
 
 		this.inventoryOffset = 0;
 
+		this.CameraAnimator.Play("OverlayShow");
 		this.Animator.Play("CraftingShow");
 		this.RefreshInventory();
 
@@ -48,6 +50,7 @@ public class CraftingInterface : MonoBehaviour
 	{
 		PlayerController.Instance.CanAct = true;
 
+		this.CameraAnimator.Play("OverlayHide");
 		this.Animator.Play("CraftingHide");
 
 		this.IsVisible = false;

@@ -353,6 +353,7 @@ GameObject:
   m_Component:
   - component: {fileID: 25872717}
   - component: {fileID: 25872718}
+  - component: {fileID: 25872719}
   m_Layer: 5
   m_Name: CraftingInterface
   m_TagString: Untagged
@@ -394,9 +395,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 454462efa4f376e4fbb2662cae7eb48a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Animator: {fileID: 1104702814}
+  Animator: {fileID: 25872719}
+  CameraAnimator: {fileID: 602088538}
   ConfirmButton: {fileID: 2033172997}
   TrashButton: {fileID: 1747927279}
+--- !u!95 &25872719
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 25872716}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 8e1a65200440ef941b15da194faebc0d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &57084065
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4713,6 +4737,7 @@ GameObject:
   m_Component:
   - component: {fileID: 602088536}
   - component: {fileID: 602088537}
+  - component: {fileID: 602088538}
   m_Layer: 0
   m_Name: OverlayCamera
   m_TagString: Untagged
@@ -4787,6 +4812,28 @@ Camera:
   m_OcclusionCulling: 0
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!95 &602088538
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 602088535}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 32d44ac63dd38f749b4d05deb350bb51, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &634111759
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8202,7 +8249,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1104702813}
-  - component: {fileID: 1104702814}
   m_Layer: 0
   m_Name: OverlayArea
   m_TagString: Untagged
@@ -8228,28 +8274,6 @@ Transform:
   - {fileID: 300891631}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!95 &1104702814
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1104702812}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 8e1a65200440ef941b15da194faebc0d, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1104711380
 GameObject:
   m_ObjectHideFlags: 0
