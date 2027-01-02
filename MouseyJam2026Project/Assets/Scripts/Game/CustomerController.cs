@@ -368,7 +368,7 @@ public class CustomerController : InteractibleElement
 		}
 		else
 		{
-			GameManager.Instance.ClientsUnsuccessfullyServed++;
+			GameManager.Instance.FailureCount++;
 		}
 
 		yield return new WaitForSeconds(2f);

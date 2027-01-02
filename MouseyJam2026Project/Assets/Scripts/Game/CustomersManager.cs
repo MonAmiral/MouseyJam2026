@@ -68,6 +68,8 @@ public class CustomersManager : MonoBehaviour
 			}
 		}
 		while (stillHasClients);
+
+		this.customerInstances.Clear();
 	}
 
 	public bool IsAnyCustomerStillOrdering()

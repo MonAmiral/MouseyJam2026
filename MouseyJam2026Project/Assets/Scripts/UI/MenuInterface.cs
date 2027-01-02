@@ -15,6 +15,8 @@ public class MenuInterface : MonoBehaviour
 		Application.targetFrameRate = 60;
 #endif
 
+		AudioListener.volume = 0.5f;
+
 		if (MenuInterface.FirstTime)
 		{
 			MenuInterface.FirstTime = false;

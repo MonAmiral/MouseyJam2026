@@ -16,8 +16,9 @@ public class GameManager : MonoBehaviour
 
 	public Sprite[] IngredientSprites;
 
-	public int ClientsSuccessfullyServed = 0;
-	public int ClientsUnsuccessfullyServed = 0;
+	public int SuccessCount = 0;
+	public int FailureCount = 0;
+	public int TipsCount = 0;
 	public float MoneyEarned = 0;
 	public float TipsEarned = 0;
 
@@ -37,11 +38,13 @@ public class GameManager : MonoBehaviour
 	{
 		TimeInterface.SetDay(this.CurrentDayNumber);
 		TimeInterface.SetTime(0);
+		KitchenArea.Instance.Randomize();
 
 		PlayerController.Instance.CanAct = true;
 
-		this.ClientsSuccessfullyServed = 0;
-		this.ClientsUnsuccessfullyServed = 0;
+		this.SuccessCount = 0;
+		this.FailureCount = 0;
+		this.TipsCount = 0;
 		this.MoneyEarned = 0;
 		this.TipsEarned = 0;
 
@@ -68,6 +71,11 @@ public class GameManager : MonoBehaviour
 		// Spawn customers regularly until time runs out and the door closes.
 		while (elapsedTime < dayDuration)
 		{
+			if (Input.GetKey(KeyCode.Alpha1))
+			{
+				break;
+			}
+
 			elapsedTime += 1;
 			TimeInterface.SetTime(elapsedTime / dayDuration);
 
@@ -83,17 +91,14 @@ public class GameManager : MonoBehaviour
 			}
 
 			yield return new WaitForSeconds(1);
-
-			if (Input.GetKey(KeyCode.Alpha1))
-			{
-				break;
-			}
 		}
+
+		TimeInterface.SetTime(1f);
 	}
 
 	public void EarnMoneyForOrder(CustomerOrder order, bool addTip)
 	{
-		this.ClientsSuccessfullyServed++;
+		this.SuccessCount++;
 
 		float amount = order.GetValue();
 		this.MoneyEarned += amount;
@@ -108,6 +113,7 @@ public class GameManager : MonoBehaviour
 		{
 			this.StartCoroutine(this.GiveTip(amount * 0.1f));
 			this.TipsEarned += amount * 0.1f;
+			this.TipsCount++;
 		}
 	}
 
@@ -124,8 +130,6 @@ public class GameManager : MonoBehaviour
 
 	public void UI_GoToNextDay()
 	{
-		GameInterface.Instance.DayEndCurtain.Play("Hide");
-
 		this.CurrentDayNumber++;
 		this.StartCoroutine(this.DoDay());
 	}

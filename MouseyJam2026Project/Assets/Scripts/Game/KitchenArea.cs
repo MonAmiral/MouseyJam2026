@@ -4,9 +4,18 @@ using UnityEngine;
 
 public class KitchenArea : MonoBehaviour
 {
+	public static KitchenArea Instance;
+
 	public List<Ingredient> IngredientsToSpawn;
 
-	private void Start()
+	public RoomExit Exit;
+
+	private void Awake()
+	{
+		Instance = this;
+	}
+
+	public void Randomize()
 	{
 		List<IngredientBox> boxes = new List<IngredientBox>(this.GetComponentsInChildren<IngredientBox>());
 		

@@ -33,6 +33,8 @@ public class PlayerController : MonoBehaviour
 
 	[System.NonSerialized]
 	public bool CanAct = true;
+	[System.NonSerialized]
+	public bool IsTeleporting;
 
 	private void Awake()
 	{

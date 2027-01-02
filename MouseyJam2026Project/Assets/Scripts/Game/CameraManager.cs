@@ -15,7 +15,8 @@ public class CameraManager : MonoBehaviour
 
 	public IEnumerator Teleport(PlayerController playerController, RoomExit exit)
 	{
-		playerController.enabled = false;
+		playerController.CanAct = false;
+		playerController.IsTeleporting = true;
 
 		Vector3 startPosition = this.transform.position;
 		bool hasTeleported = false;
@@ -36,6 +37,7 @@ public class CameraManager : MonoBehaviour
 		}
 
 		this.transform.position = exit.RoomTransform.position;
-		playerController.enabled = true;
+		playerController.CanAct = true;
+		playerController.IsTeleporting = false;
 	}
 }
